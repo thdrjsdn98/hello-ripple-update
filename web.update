@@ -1,11 +1,11 @@
-MEUCIQDx5nAEao3w5QK5jTbG/8hHihUXjkBi7j4E/TUr4kKaBgIgf5soq+C5ZdljRLVKltR4NXy+ndgyqhA40xYuw6dnSWU=
-5 5
+MEUCIFEMZx/2PFXpj6HQydHsPPVu/Mlb6h9exNDGWMtSOp3zAiEA+cfHFX6T4ASSY/WgapUI2L+O3YB5s3yMpDJeuOhk2pM=
+6 5
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="web-version" content="5">
+<meta name="web-version" content="6">
 <meta name="needs-app" content="5">
 <meta name="theme-color" content="#14344f">
 <title>내 XRP 실시간 금액</title>
@@ -45,23 +45,21 @@ header { display: flex; justify-content: space-between; align-items: center; gap
 .views button { flex: 1; font: inherit; font-size: .8125rem; color: var(--ink-2); background: none; border: 0; border-radius: 9px; min-height: 40px; padding: 0 2px; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
 .views button[aria-pressed="true"] { background: var(--panel); color: var(--ink); font-weight: 600; }
 
-#chart { position: relative; margin: 20px -8px 0 -20px; min-height: 300px; }
-#chart svg { display: block; width: 100%; touch-action: pan-y; }
-#chart text { fill: var(--ink-2); font-size: 11px; }
-#chart .tag { fill: var(--ink); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; }
-#chart .now { fill: var(--deep); font-size: 12px; font-weight: 700; }
-#pulse { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--surface); pointer-events: none; }
-#pulse::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; background: var(--sea); z-index: -1; animation: pulse 2.4s ease-out infinite; }
-#pulse.off::after { animation: none; }
-@keyframes pulse { from { transform: scale(1); opacity: .8; } 70%, to { transform: scale(3.6); opacity: 0; } }
-#tip { position: absolute; top: 0; pointer-events: none; background: #1b3a55f2; border-radius: 10px; padding: 7px 12px; font-size: .75rem; white-space: nowrap; color: var(--ink-2); }
-#tip b { display: block; color: var(--ink); font-size: 1rem; }
+.views.slim { margin-top: 0; } .views.slim button { min-height: 36px; }
+#chart { position: relative; margin: 12px -20px 0; min-height: 492px; touch-action: pan-y; cursor: crosshair; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  --rise: #e0404a; --fall: #1f7ae8; --ma5: #e33fc6; --ma10: #5b7cff; --ma20: #f2a324; --ma60: #ff6a2b; --ma120: #b9bfc6; }
+#chart:focus { outline: none; } #chart:focus-visible { outline: 2px solid var(--surface); outline-offset: -2px; }
+#chart svg { display: block; width: 100%; pointer-events: none; }
+#chart text { fill: var(--ink-2); font-size: 11px; } #chart .now { fill: #fff; font-weight: 600; }
+#tip { position: absolute; top: 28px; line-height: 1.55; pointer-events: none; background: #1b3a55f2; border-radius: 10px; padding: 7px 12px; font-size: .75rem; white-space: nowrap; color: var(--ink-2); }
+#tip b { color: var(--ink); font-weight: 600; } #tip b.up { color: var(--up); } #tip b.down { color: var(--down); }
+.tools { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; grid-gap: 8px; margin-top: 12px; } .tools .plain { margin: 0; font-size: .8125rem; padding: 0 2px; } .tools .plain:disabled { opacity: .4; cursor: default; }
 #note:not(:empty) { margin-top: 12px; }
 
 h2 { font-size: .9375rem; font-weight: 600; margin: 0; }
 #chart, #stats { transition: opacity .15s; } .wait { opacity: .35; }
-#stats { margin-top: 28px; } #stats h2 { margin-bottom: 18px; }
-.gauge { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--down), #ffffff2e 35%, #ffffff2e 65%, var(--up)); margin: 0 7px; }
+#stats { margin-top: 28px; } #stats h2 { margin: 16px 0 0; }
+.gauge { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--down), #ffffff2e 35%, #ffffff2e 65%, var(--up)); margin: 24px 7px 0; }
 .gauge i { position: absolute; top: 50%; transform: translate(-50%, -50%); }
 #avgMark { width: 2px; height: 16px; background: var(--ink-2); }
 #nowMark { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--page); box-shadow: 0 0 0 1.5px var(--ink); transition: left .3s; }
@@ -157,17 +155,28 @@ footer { margin-top: 20px; }
   <p id="since"><b id="change"></b><span id="sinceWhen" class="muted"></span></p>
   <p id="holding" class="muted"></p>
 
-  <div class="views" id="views" role="group" aria-label="그래프 기간" hidden>
-    <button id="viewHour">1시간</button>
-    <button id="viewDay">1일</button>
-    <button id="viewWeek">1주</button>
-    <button id="viewMonth">1개월</button>
-    <button id="viewAll">전체</button>
+  <div class="views" role="group" aria-label="봉 하나의 길이">
+    <button id="unitM1">1분</button>
+    <button id="unitM15">15분</button>
+    <button id="unitH1">1시간</button>
+    <button id="unitH4">4시간</button>
+    <button id="unitD">일</button>
+    <button id="unitW">주</button>
   </div>
-  <div id="chart"></div>
+  <div id="chart" tabindex="0" role="img" aria-label="XRP 가격 그래프. 좌우 화살표로 봉을 고르고, 더하기와 빼기 키로 확대하거나 축소합니다."><svg></svg><div id="tip" hidden></div></div>
+  <div class="tools">
+    <button id="zoomOut" class="plain">－ 축소</button>
+    <button id="zoomIn" class="plain">＋ 확대</button>
+    <button id="zoomAll" class="plain">전체 보기</button>
+    <button id="toNow" class="plain">지금으로</button>
+  </div>
   <p id="note" class="muted" role="status"></p>
 
   <section id="stats" aria-labelledby="statsTitle" hidden>
+    <div class="views slim" role="group" aria-label="최고점, 평균, 최저점을 구할 기간">
+      <button id="rangeAll" aria-pressed="true"></button>
+      <button id="rangeView" aria-pressed="false">그래프에 보이는 구간</button>
+    </div>
     <h2 id="statsTitle"></h2>
     <div class="gauge" aria-hidden="true"><i id="avgMark"></i><i id="nowMark"></i></div>
     <dl>
@@ -333,7 +342,9 @@ window.appReady = window.appFailed = false;
 addEventListener("error", () => window.appFailed = true);
 
 // Tracking start. Must sit on a 15-minute mark, or the first candle would include prices from before the start.
-const START = Date.parse("2026-10-01T00:00:00+09:00");
+const START = Date.parse("2026-06-01T00:00:00+09:00");
+// Independent of START; changing it changes which saved simulation entries are accepted
+const SIM_START = Date.parse("2026-10-01T00:00:00+09:00");
 const HOLDING_KEY = "xrp-holding", GOAL_KEY = "xrp-goal", SIM_KEY = "xrp-sim";
 // Upbit KRW market fee, 0.05 %. Update here if Upbit changes it
 const FEE = .0005;
@@ -350,17 +361,17 @@ const GAP = location.protocol === "file:" ? 200 : 10500;
 const RETRY = 10500;
 // Silent-drop detection: XRP normally trades every second or so, 60 s of silence means a dead socket
 const SILENCE = 60000;
-// Candle length grows with elapsed time. All up to 15 min align with START; longer ones need the head fill in loadAll().
-const UNITS = [1, 3, 5, 15, 60, 240].map(m => ({ ms: m * MIN, path: "minutes/" + m })).concat({ ms: DAY, path: "days" });
-const FINE = UNITS[3];
-// Each period must fit in one 200-candle request. Upbit minute units: 1, 3, 5, 10, 15, 30, 60, 240 only
-const PERIODS = {
-  Hour: { name: "최근 1시간", span: HOUR, unit: UNITS[0] },
-  Day: { name: "최근 1일", span: DAY, unit: { ms: 10 * MIN, path: "minutes/10" } },
-  Week: { name: "최근 1주", span: 7 * DAY, unit: UNITS[4] },
-  Month: { name: "최근 1개월", span: 30 * DAY, unit: UNITS[5] },
+// path = Upbit endpoint; shift aligns week starts to Monday 00:00 UTC (1970-01-05)
+const BARS = {
+  M1: { ms: MIN, path: "minutes/1" },
+  M15: { ms: 15 * MIN, path: "minutes/15" },
+  H1: { ms: HOUR, path: "minutes/60" },
+  H4: { ms: 4 * HOUR, path: "minutes/240" },
+  D: { ms: DAY, path: "days" },
+  W: { ms: 7 * DAY, path: "weeks", shift: 4 * DAY },
 };
-const DAYS = UNITS[UNITS.length - 1];
+const barStart = (t, { ms, shift = 0 }) => Math.floor((t - shift) / ms) * ms + shift;
+const AVERAGES = [5, 10, 20, 60, 120], LONGEST = 120;
 
 const $ = id => document.getElementById(id);
 const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
@@ -372,8 +383,10 @@ const pct = n => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
 const tone = n => Math.round(n) > 0 ? "up" : Math.round(n) < 0 ? "down" : "";
 const dayText = t => new Date(t).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" });
 const timeText = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
+const momentText = t => dayText(t) + " " + timeText(t);
 // Shown time is as precise as the candle. Daily candles run 09:00-09:00 KST, hence two dates.
-const dateText = t => new Date(t).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+const dateForm = new Intl.DateTimeFormat("ko-KR", { month: "long", day: "numeric" }), oneDecimal = new Intl.NumberFormat("ko-KR", { maximumFractionDigits: 1 });
+const dateText = t => dateForm.format(t);
 const whenText = (t, ms) => {
   const from = dateText(t), last = new Date(t + ms - 1);
   if (ms >= DAY) return from === dateText(last) ? from
@@ -383,8 +396,8 @@ const whenText = (t, ms) => {
   return from + "\n" + (a.slice(0, 2) === b.slice(0, 2) ? a.slice(0, -1) + "~" + b.slice(3) : a + "~" + b);
 };
 
-// stale = connection was lost and the gap is not refilled yet; high/low may be incomplete
-const state = { holding: { qty: 0, buy: 0 }, price: null, all: null, days: null, series: {}, today: null, view: "All", viewFailed: false, daysShown: 14, daysFailed: false, goal: null, tab: "Real", buysShown: 14, simHover: null, live: false, connected: false, stale: false, error: "", hover: null, shown: null };
+// right: 0 = last candle at the right edge, >0 = scrolled into the past, <0 = blank space. stale = possible gap, history is reloaded
+const state = { holding: { qty: 0, buy: 0 }, price: null, head: null, days: null, series: {}, today: null, unit: "H1", span: 0, right: 0, range: "All", daysShown: 14, goal: null, tab: "Real", buysShown: 14, simHover: null, live: false, connected: false, stale: false, error: "", hover: null, shown: null };
 
 // Average = time-weighted, mid of open and close per candle. It can shift slightly when the candle length changes.
 function summarize(candles, now) {
@@ -399,15 +412,16 @@ function summarize(candles, now) {
   return { high, low, avg: sum / time };
 }
 
-// Trades older than the last candle are ignored; they are already in the downloaded candles
-function addTrade(series, price, at) {
+// read = time of the last trade included in the REST candle; prevents double-counted volume after a reload
+function addTrade(series, price, at, volume) {
   if (!series || !series.candles.length) return;
-  const last = series.candles[series.candles.length - 1], t = Math.floor(at / series.unit.ms) * series.unit.ms;
-  if (t > last.t && at >= last.t + last.ms) series.candles.push({ t, ms: series.unit.ms, open: price, high: price, low: price, close: price });
+  const last = series.candles[series.candles.length - 1], t = barStart(at, series.unit);
+  if (t > last.t && at >= last.t + last.ms) series.candles.push({ t, ms: series.unit.ms, open: price, high: price, low: price, close: price, volume, read: 0 });
   else if (at >= last.t) {
     last.high = Math.max(last.high, price);
     last.low = Math.min(last.low, price);
-    last.close = price;
+    if (at >= last.read) last.close = price;
+    if (at > last.read) last.volume += volume;
   }
 }
 
@@ -442,7 +456,7 @@ async function getCandles(unit, from, to) {
     const page = await request(REST + unit.path + "?market=" + MARKET + "&count=" + count
       + (to || found.length ? "&to=" + new Date(end).toISOString().slice(0, 19) + "Z" : ""));
     const list = page.map(c => ({ t: Date.parse(c.candle_date_time_utc + "Z"), ms: unit.ms, open: c.opening_price, high: c.high_price, low: c.low_price, close: c.trade_price,
-      prev: c.prev_closing_price, volume: c.candle_acc_trade_volume, money: c.candle_acc_trade_price }));
+      prev: c.prev_closing_price, volume: c.candle_acc_trade_volume, money: c.candle_acc_trade_price, read: c.timestamp }));
     found.push(...list.filter(c => c.t >= from));
     if (list.length < count || !list.length) break;
     end = list[list.length - 1].t;
@@ -450,97 +464,78 @@ async function getCandles(unit, from, to) {
   return found.reverse();
 }
 
-// Head fill: without it a long first candle would bring in highs and lows from before START
-const heads = {};
-async function loadAll(now) {
-  const unit = UNITS.find(u => (now - START) / u.ms <= PAGE) || UNITS[UNITS.length - 1];
-  const edge = Math.ceil(START / unit.ms) * unit.ms;
-  const body = await getCandles(unit, edge);
-  // Head is cached: it never changes, and refetching costs 10 s per request on a web address
-  if (edge > START && !heads[unit.path]) {
-    const head = await getCandles(FINE, START, edge);
-    if (!head.length) throw new Error("empty");
-    heads[unit.path] = head;
-  }
-  return { unit, candles: (heads[unit.path] || []).concat(body) };
-}
-
 // Trades received during a download are replayed from here; otherwise a short spike could be missed
 let recent = [];
 function replay(series) {
-  recent.forEach(([price, at]) => addTrade(series, price, at));
+  recent.forEach(trade => addTrade(series, ...trade));
   return series;
 }
 
 let loading = false, again = false, lastLoad = 0;
 async function load() {
-  // Do not drop this second request: a reconnect during a slow load would leave the high/low wrong for good
+  // Prevents lost gaps when the socket reconnects during a load
   if (loading) { again = true; return; }
   loading = true;
   do {
     again = false;
     lastLoad = Date.now();
     try {
-      const all = await loadAll(Date.now());
-      if (!all.candles.length) throw new Error("empty");
-      state.all = replay(all);
-      if (state.price === null || !state.live) state.price = all.candles[all.candles.length - 1].close;
+      Object.keys(state.series).forEach(id => { if (id !== state.unit) delete state.series[id]; });
+      await loadBars(state.unit);
+      const candles = await getCandles(BARS.D, barStart(START, BARS.D));
+      if (!candles.length) throw new Error("empty");
+      state.days = replay({ unit: BARS.D, candles });
+      if (state.price === null || !state.live) state.price = candles[candles.length - 1].close;
+      if (!state.live || !state.today) state.today = { ...candles[candles.length - 1] };
+      // Daily candles start at 09:00 KST; without this part the first 9 hours would be missing from high/low/average
+      if (!state.head) state.head = await getCandles(BARS.M15, START, barStart(START, BARS.D) + DAY);
       if (!again) state.stale = false;
       state.error = "";
     } catch (e) {
-      // Network down, blocked host/CORS, timeout or HTTP error (429 = rate limit). Retried by watch().
+      // HTTP 429 = rate limit, other HTTP codes = Upbit side. watch() retries every 30 s
       state.error = e.name === "AbortError" ? "업비트 응답이 늦음" : e.name === "TypeError" ? "인터넷 연결 안 됨" : e.message;
     }
     draw();
-    // Separate try blocks: a failure here never affects the stats since START. Cached periods are dropped because they may miss the gap
-    if (!again && !state.error) {
-      Object.keys(state.series).forEach(id => { if (id !== state.view) delete state.series[id]; });
-      await loadDays();
-      if (!again) await loadView();
-    }
   } while (again);
   loading = false;
   lastLoad = Date.now();
   draw();
 }
 
-// Daily candles start at 09:00 KST. The candle before START is used only as the previous close
-async function loadDays() {
+// Old pages are kept only when they overlap the new page
+async function loadBars(id) {
+  const unit = BARS[id], candles = await getCandles(unit, barStart(Date.now(), unit) - (PAGE - 2) * unit.ms);
+  if (!candles.length) throw new Error("empty");
+  const old = state.series[id], joined = old && old.candles[old.candles.length - 1].t >= candles[0].t;
+  state.series[id] = replay({ unit, candles: (joined ? old.candles.filter(c => c.t < candles[0].t) : []).concat(candles), done: joined && old.done, tail: old && old.tail });
+  draw();
+}
+
+// Triggered from drawChart. After a failure, waits 10 s before the next try
+let older = false, olderFailed = -Infinity;
+async function loadOlder(id) {
+  if (older || Date.now() - olderFailed < 10000) return;
+  older = true;
   try {
-    const candles = await getCandles(DAYS, Math.floor(START / DAY) * DAY);
-    if (!candles.length) throw new Error("empty");
-    state.days = replay({ unit: DAYS, candles });
-    state.daysFailed = false;
-    // Fallback: the ticker is the normal source for today
-    if (!state.live || !state.today) state.today = { ...candles[candles.length - 1] };
-  } catch {
-    // Old daily candles are kept on failure; watch() retries
-    state.daysFailed = true;
-  }
+    const { unit, candles: [{ t: first }] } = state.series[id], found = await getCandles(unit, first - PAGE * unit.ms, first), series = state.series[id];
+    if (series && series.candles[0].t === first) {
+      series.candles = found.concat(series.candles);
+      series.done = !found.length || found[0].t <= START - LONGEST * unit.ms;
+    }
+    olderFailed = -Infinity;
+  } catch { olderFailed = Date.now(); }
+  older = false;
   draw();
 }
-
-// A period is offered only when its candles are shorter than those of the full chart
-const offered = id => state.all && state.all.unit.ms > PERIODS[id].unit.ms;
-async function loadView() {
-  const id = state.view;
-  if (id === "All" || !offered(id)) return;
-  const { unit, span } = PERIODS[id];
-  let failed = false;
-  try { state.series[id] = replay({ unit, candles: await getCandles(unit, Math.floor((Date.now() - span) / unit.ms) * unit.ms) }); }
-  catch { delete state.series[id]; failed = true; }
-  if (id === state.view) state.viewFailed = failed;
-  draw();
-}
-const pickView = id => {
-  state.view = id;
+function pickUnit(id) {
+  state.unit = id;
+  state.span = 0;
   state.hover = null;
-  state.viewFailed = false;
-  if (id !== "All" && !state.series[id]) loadView();
+  if (!state.series[id]) loadBars(id).catch(() => { state.stale = true; draw(); });
   draw();
-};
+}
 
-let socket = null, lastMessage = 0, lastConnect = -Infinity, retryTimer = 0;
+let socket = null, dayVolume = null, lastMessage = 0, lastConnect = -Infinity, retryTimer = 0;
 function connect() {
   clearTimeout(retryTimer);
   const wait = lastConnect + RETRY - Date.now();
@@ -562,9 +557,13 @@ function connect() {
     lastMessage = Date.now();
     state.live = state.connected = true;
     state.price = m.trade_price;
-    recent.push([m.trade_price, m.trade_timestamp]);
+    // acc_trade_volume resets at 00:00 UTC; then the volume of the single trade is used
+    const volume = dayVolume !== null && m.acc_trade_volume >= dayVolume ? m.acc_trade_volume - dayVolume : m.trade_volume || 0;
+    dayVolume = m.acc_trade_volume > 0 ? m.acc_trade_volume : null;
+    const trade = [m.trade_price, m.trade_timestamp, volume];
+    recent.push(trade);
     if (recent[0][1] < m.trade_timestamp - 4 * MIN) recent = recent.filter(([, at]) => at >= m.trade_timestamp - 2 * MIN);
-    [state.all, state.days, ...Object.values(state.series)].forEach(series => addTrade(series, m.trade_price, m.trade_timestamp));
+    [state.days, ...Object.values(state.series)].forEach(series => addTrade(series, ...trade));
     if (m.prev_closing_price > 0) state.today = { prev: m.prev_closing_price, high: m.high_price, low: m.low_price, volume: m.acc_trade_volume, money: m.acc_trade_price };
     draw();
   };
@@ -575,6 +574,7 @@ function disconnected() {
   state.stale = true;
   // Must be cleared: replaying old trades over newer candles freezes the price while the socket is down
   recent = [];
+  dayVolume = null;
   connect();
   draw();
 }
@@ -583,9 +583,7 @@ function disconnected() {
 function watch() {
   const now = Date.now();
   if (now - lastMessage > SILENCE) disconnected();
-  // Skipped on daily candles: there is no longer unit, so it would reload forever
-  const tooMany = state.all && state.all.unit.ms < DAY && state.all.candles.length > PAGE * 1.5;
-  const missing = !state.live || state.error || state.stale || tooMany || !state.days || state.daysFailed || (state.view !== "All" && offered(state.view) && !state.series[state.view]);
+  const missing = !state.live || state.error || state.stale || !state.days || !state.head || !state.series[state.unit];
   if (missing && !loading && now - lastLoad > 30000) load();
   draw();
 }
@@ -597,18 +595,17 @@ function draw() {
 }
 
 function render() {
-  const { holding, price, all } = state, now = Date.now();
+  const { holding, price } = state, now = Date.now();
   $("first").hidden = valid(holding);
   $("main").hidden = !valid(holding);
   $("status").className = "muted" + (state.live ? " live" : "");
   const status = state.live ? "실시간" : state.connected ? "다시 연결 중" : "연결 중";
   if ($("status").textContent !== status) $("status").textContent = status;
   if (!valid(holding)) return;
-  const period = state.view !== "All" && all && offered(state.view) ? PERIODS[state.view] : null, series = period && state.series[state.view];
-  const waiting = period && !series;
+  const series = state.series[state.unit], all = state.head && state.days && state.head.concat(state.days.candles.filter(c => c.t >= START));
+  const seen = state.tab === "Real" && series ? drawChart(series, now) : null;
   const note = state.error ? "지난 시세를 불러오지 못했습니다 (" + state.error + "). 30초마다 다시 시도합니다."
-    : !all ? "시작 이후 시세를 불러오는 중입니다."
-    : waiting ? PERIODS[state.view].name + (state.viewFailed ? " 시세를 불러오지 못했습니다. 30초마다 다시 시도합니다." : " 시세를 불러오는 중입니다.")
+    : !series || !all || seen && seen.missing ? "지난 시세를 불러오는 중입니다."
     : state.stale ? "끊긴 동안의 시세를 확인하는 중입니다. 최고점과 최저점이 바뀔 수 있습니다." : "";
   if ($("note").textContent !== note) $("note").textContent = note;
 
@@ -643,23 +640,20 @@ function render() {
   // Interlock: stats stay hidden until the history since START is loaded
   $("stats").hidden = !all;
   if (!all) return;
-  const first = all.candles[0].open, since = holding.qty * (price - first);
+  const first = all[0].open, since = holding.qty * (price - first);
   $("sinceTitle").textContent = dateText(START) + "부터의 변화";
   $("sinceFirst").textContent = won(holding.qty * first);
   $("sinceChange").textContent = signed(since);
   $("sinceRate").textContent = pct((price / first - 1) * 100);
   $("sinceChange").className = $("sinceRate").className = tone(since);
 
-  Object.keys(PERIODS).forEach(id => $("view" + id).hidden = !offered(id));
-  $("views").hidden = !Object.keys(PERIODS).some(offered);
-  Object.keys(PERIODS).concat("All").forEach(id => $("view" + id).setAttribute("aria-pressed", id === (period ? state.view : "All")));
-  // Dimmed = the chart and stats still belong to the previous period
-  $("chart").className = waiting ? "wait" : "";
-  if (waiting) { $("stats").classList.add("wait"); return; }
-  const candles = period ? series.candles.filter(c => c.t + c.ms > now - period.span) : all.candles;
-  if (!candles.length) return;
-  $("statsTitle").textContent = period ? period.name : dateText(START) + "부터";
-  const s = summarize(candles, now);
+  const visible = state.range === "View" && seen && seen.candles.length > 0, candles = visible ? seen.candles : all;
+  const last = candles[candles.length - 1], end = Math.min(now, last.t + last.ms);
+  setText("rangeAll", dateText(START) + "부터");
+  ["All", "View"].forEach(id => $("range" + id).setAttribute("aria-pressed", state.range === id));
+  $("statsTitle").hidden = !visible;
+  if (visible) setText("statsTitle", momentText(candles[0].t) + "부터 " + (last.t + last.ms > now ? "지금" : momentText(end)) + "까지");
+  const s = summarize(candles, Math.max(end, last.t));
   [["high", s.high.high], ["avg", s.avg], ["low", s.low.low]].forEach(([id, p]) => {
     $(id).textContent = won(holding.qty * p);
     $(id + "Price").textContent = priceText(p);
@@ -670,8 +664,6 @@ function render() {
   $("nowMark").style.left = place(price);
   $("highAt").textContent = whenText(s.high.t, s.high.ms);
   $("lowAt").textContent = whenText(s.low.t, s.low.ms);
-
-  drawChart(candles, s, now);
 }
 
 // Basis = prev_closing_price; Upbit's day rolls over at 09:00 KST
@@ -724,7 +716,6 @@ function drawGoal() {
   $("goalProfit").className = tone(qty * (goal - buy));
 }
 
-// Y axis helper for both charts. Zoomed to the data, does not start at zero
 function scale(lo, hi) {
   // Minimum span 0.4 % of the value; prevents a zero-height scale when the price is flat
   const pad = Math.max((hi - lo) * .12, hi * .004 - (hi - lo)) / 2;
@@ -758,65 +749,222 @@ function pickable(box, points, key, timeAt) {
 }
 const tipLeft = (tip, px, W) => Math.max(0, px > W / 2 ? px - tip.offsetWidth - 10 : Math.min(px + 10, W - tip.offsetWidth)) + "px";
 
-// Y axis is zoomed to the data and does not start at zero
-function drawChart(candles, marks, now) {
-  if (!candles.length) return;
-  const box = $("chart"), qty = state.holding.qty, W = Math.max(280, box.clientWidth), H = W > 600 ? 360 : 300, L = 20, T = 26, B = 28;
-  const from = candles[0].t, until = Math.max(now, from + 5 * MIN);
-  // First point = opening price at the start of the range
-  const points = [{ at: from, price: candles[0].open, high: candles[0].open, low: candles[0].open }]
-    .concat(candles.map(c => ({ at: Math.max(from, Math.min(c.t + c.ms, now)), price: c.close, high: c.high, low: c.low, c })));
-  const { lo, hi, ticks, axis } = scale(Math.min(...points.map(p => p.low)) * qty, Math.max(...points.map(p => p.high)) * qty);
-  // 20 px below the plot keeps the low label clear of the time labels
-  const nowText = axis(points[points.length - 1].price * qty);
-  const R = 24 + 7 * Math.max(nowText.length, ...ticks.map(v => axis(v).length));
-  const x = t => L + (W - L - R) * (t - from) / (until - from), y = v => T + (H - T - B - 20) * (hi - v) / (hi - lo);
-  const f = n => n.toFixed(1), yp = p => y(p * qty);
+// ---- Price chart ----
+// Last drawn geometry; zoom and pan limits depend on it
+const view = { plot: 300, total: 0, at: null };
+const firstSpan = () => Math.min(view.plot > 500 ? 90 : 40, Math.max(12, view.total + 4)), AHEAD = 3;
+const widest = () => state.unit === "D" ? view.total + 2 : Math.min(view.plot, Math.max(12, view.total + 4));
+function limitView() {
+  state.span = Math.max(10, Math.min(state.span, widest()));
+  state.right = Math.max(-state.span / 2, Math.min(state.right, Math.max(-AHEAD, view.total - state.span)));
+}
+function zoom(factor, px) {
+  const share = (view.plot - px) / view.plot, spot = state.right + state.span * share;
+  state.span *= factor;
+  limitView();
+  state.right = spot - state.span * share;
+  limitView();
+  draw();
+}
 
-  let svg = "";
-  const end = points[points.length - 1], endY = yp(end.price);
-  // Tick label hidden within 18 px of the current amount tag
-  for (const v of ticks)
-    svg += `<line x1="0" x2="${W - R}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)"/>` + (Math.abs(y(v) - endY) < 18 ? "" : `<text x="${W - R + 14}" y="${f(y(v) + 4)}">${axis(v)}</text>`);
-  const label = until - from > 2 * DAY ? dayText : timeText;
-  [0, .5, 1].forEach(k => svg += `<text x="${f(x(from + (until - from) * k))}" y="${H - 8}" text-anchor="${["start", "middle", "end"][k * 2]}">${label(from + (until - from) * k)}</text>`);
-  const line = points.map((p, i) => (i ? "L" : "M") + f(x(p.at)) + " " + f(yp(p.price))).join("");
-  const range = points.map((p, i) => (i ? "L" : "M") + f(x(p.at)) + " " + f(yp(p.high))).join("") + points.slice().reverse().map(p => "L" + f(x(p.at)) + " " + f(yp(p.low))).join("") + "Z";
-  svg += `<defs><linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sea)" stop-opacity=".5"/><stop offset="1" stop-color="var(--sea)" stop-opacity="0"/></linearGradient></defs>`
-    + `<path d="${line}L${f(x(end.at))} ${H - B}L${f(x(from))} ${H - B}Z" fill="url(#water)"/><path d="${range}" fill="var(--surface)" opacity=".07"/>`;
-  svg += `<line x1="${L}" x2="${W - R}" y1="${f(yp(marks.avg))}" y2="${f(yp(marks.avg))}" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
-  svg += `<path d="${line}" fill="none" stroke="var(--surface)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
-  const mark = (c, price, color, name, dy) => {
-    const px = x(points.find(p => p.c === c).at), side = px < L + 40 ? "start" : px > W - R - 40 ? "end" : "middle";
-    svg += `<circle cx="${f(px)}" cy="${f(yp(price))}" r="5" fill="var(--${color})" stroke="var(--page)" stroke-width="2"/><text class="tag" x="${f(px)}" y="${f(yp(price) + dy)}" text-anchor="${side}">${name}</text>`;
-    return { px, y: yp(price) + dy };
+function averageOf(candles, count, from, to, key) {
+  const points = [];
+  let sum = 0;
+  for (let i = Math.max(0, from - count + 1); i <= to; i++) {
+    sum += candles[i][key];
+    if (i >= count && i - count >= Math.max(0, from - count + 1)) sum -= candles[i - count][key];
+    if (i >= from && i >= count - 1) points.push([i, sum / count]);
+  }
+  return points;
+}
+
+const STEPS = [5, 10, 15, 30, 60, 120, 180, 360, 720].map(m => m * MIN).concat([1, 2, 7, 14].map(d => d * DAY));
+const kst = t => new Date(t + 9 * HOUR);
+const monthOf = t => kst(t).getUTCFullYear() * 12 + kst(t).getUTCMonth();
+const two = n => String(n).padStart(2, "0");
+function timeAxis(ms, gap) {
+  const step = STEPS.find(v => v >= ms && v / ms * gap >= 97), months = [1, 2, 3, 6, 12].find(n => n * 30 * DAY / ms * gap >= 64) || 12;
+  const dayOf = t => Math.floor((t + 9 * HOUR) / DAY);
+  return {
+    group: step ? t => Math.floor((t + 9 * HOUR - (step >= 7 * DAY ? 4 * DAY : 0)) / step) : t => Math.floor(monthOf(t) / months),
+    major: !step ? t => kst(t).getUTCFullYear() : step >= DAY ? monthOf : dayOf,
+    text: t => {
+      const d = kst(t);
+      return !step ? (d.getUTCMonth() ? "" : d.getUTCFullYear() + "년 ") + (d.getUTCMonth() + 1) + "월"
+        : step >= DAY ? d.getUTCMonth() + 1 + "월 " + d.getUTCDate() + "일"
+        : d.getUTCDate() + "일 " + two(d.getUTCHours()) + ":" + two(d.getUTCMinutes()) + " (KST)";
+    },
   };
-  const tags = [mark(marks.high, marks.high.high, "up", "최고", -10), mark(marks.low, marks.low.low, "down", "최저", 19)];
-  // Avoids overlapping labels when the high or low is near the left edge and close to the average
-  const avgY = yp(marks.avg) - 6, crowded = tags.some(t => t.px < L + 70 && Math.abs(t.y - avgY) < 18);
-  svg += `<text class="tag" x="${crowded ? W - R - 4 : L + 4}" y="${f(avgY)}" text-anchor="${crowded ? "end" : "start"}">평균</text>`;
-  svg += `<rect x="${W - R + 7}" y="${f(endY - 11)}" width="${R - 9}" height="22" rx="6" fill="var(--surface)"/><text class="now" x="${W - R + 14}" y="${f(endY + 4)}">${nowText}</text>`;
+}
 
-  prepare(box, "내 XRP 금액 변화.", `<i id="pulse"></i><div id="tip" hidden></div>`, "hover");
-  const nearest = pickable(box, points, "hover", px => from + (px - L) / (W - L - R) * (until - from));
-  $("pulse").style.left = f(x(end.at)) + "px";
-  $("pulse").style.top = f(endY) + "px";
-  $("pulse").className = state.live ? "" : "off";
-  const tip = $("tip");
-  tip.hidden = state.hover === null;
-  if (state.hover !== null) {
-    const p = points[nearest(state.hover)], px = x(p.at);
-    svg += `<line x1="${f(px)}" x2="${f(px)}" y1="${T}" y2="${H - B}" stroke="var(--ink-2)"/><circle cx="${f(px)}" cy="${f(yp(p.price))}" r="5" fill="var(--surface)" stroke="var(--page)" stroke-width="2"/>`;
-    const amount = document.createElement("b");
-    amount.textContent = won(p.price * qty);
-    tip.textContent = "";
-    tip.append(amount, dayText(p.at) + " " + timeText(p.at) + ", " + priceText(p.price));
-    tip.style.left = tipLeft(tip, px, W);
+const short = n => n < 1e4 ? Math.round(n).toLocaleString("ko-KR") : n >= 1e7 && n < 1e8 ? Math.round(n / 1e4).toLocaleString("ko-KR") + "만" : big(n);
+
+// missing = part of the visible range is still being loaded
+function drawChart(series, now) {
+  const { unit, candles } = series, end = candles.length - 1, box = $("chart"), W = Math.max(280, box.clientWidth), axis = n => oneDecimal.format(n);
+  const T = 28, M = W > 600 ? 380 : 330, VT = T + M + 48, V = 88, H = VT + V + 2;
+  const R = 14 + Math.ceil(6.4 * Math.max(7, axis(candles[end].close).length)), P = W - R, f = n => n.toFixed(1);
+  view.plot = P;
+  const begin = Math.ceil((START - (unit.shift || 0)) / unit.ms) * unit.ms + (unit.shift || 0);
+  view.total = Math.round((candles[end].t - begin) / unit.ms) + 1;
+  if (series.tail && state.right > 0) state.right += Math.round((candles[end].t - series.tail) / unit.ms);
+  series.tail = candles[end].t;
+  if (!state.span) { state.span = firstSpan(); state.right = -AHEAD; }
+  limitView();
+
+  const gap = P / state.span, x = i => P - (end - i - state.right + .5) * gap;
+  const left = Math.ceil(end - state.right - state.span), from = Math.max(left, end - view.total + 1), to = Math.min(end, Math.floor(end - state.right));
+  if (!series.done && from - LONGEST < 0) loadOlder(state.unit);
+  const a = Math.max(0, from), seen = candles.slice(a, to + 1), missing = from < 0;
+  Object.keys(BARS).forEach(id => $("unit" + id).setAttribute("aria-pressed", id === state.unit));
+  $("toNow").disabled = state.right <= 0;
+  $("zoomIn").disabled = state.span <= 10;
+  $("zoomOut").disabled = state.span >= widest();
+  box.className = seen.length ? "" : "wait";
+  if (!seen.length) return { candles: seen, missing };
+
+  let hi = Math.max(...seen.map(c => c.high)), lo = Math.min(...seen.map(c => c.low));
+  if (hi - lo < hi * .001) { const pad = (hi * .001 - (hi - lo)) / 2; hi += pad; lo -= pad; }
+  const top = Math.max(...seen.map(c => c.volume)) || 1;
+  const y = p => T + 8 + (M - 16) * (hi - p) / (hi - lo), vy = v => VT + V * (1 - Math.min(1, v / top));
+  const last = candles[end], price = last.close, priceY = y(price), tagged = price <= hi && price >= lo;
+  view.find = () => state.hover === Infinity ? end : candles.findIndex(c => c.t === state.hover);
+  const picked = state.hover === null ? -1 : view.find(), shown = picked >= a && picked <= to;
+  const covered = at => tagged && Math.abs(at - priceY) < 17 || shown && Math.abs(at - y(candles[picked].close)) < 17;
+
+  let svg = `<defs><clipPath id="plot"><rect width="${P}" height="${H}"/></clipPath></defs>`;
+  for (let k = 0; k < 5; k++) {
+    const p = hi - (hi - lo) * k / 4;
+    svg += `<path d="M0 ${f(y(p))}H${P}" stroke="var(--line)"/>` + (covered(y(p)) ? "" : `<text x="${P + 7}" y="${f(y(p) + 4)}">${axis(p)}</text>`);
+  }
+  for (let k = 0; k < 3; k++) svg += `<path d="M0 ${f(vy(top * k / 3))}H${P}" stroke="var(--line)"/>` + (k ? `<text x="${P + 7}" y="${f(vy(top * k / 3) + 4)}">${short(top * k / 3)}</text>` : "");
+  svg += `<path d="M${P} ${T}V${H}" stroke="var(--line)"/>`;
+  const { group, major, text } = timeAxis(unit.ms, gap);
+  const marks = [];
+  for (let i = Math.max(1, a); i <= to; i++) {
+    const t = candles[i].t, before = candles[i - 1].t;
+    if (group(t) !== group(before) && x(i) >= 0) marks.push({ at: x(i), label: text(t), strong: major(t) !== major(before) });
+  }
+  marks.forEach(m => svg += `<path d="M${f(m.at)} ${T}V${T + M}M${f(m.at)} ${VT}V${H}" stroke="#ffffff${m.strong ? '30" stroke-dasharray="7 6' : "14"}"/>`);
+  const placed = [];
+  marks.filter(m => m.strong).concat(marks.filter(m => !m.strong)).forEach(({ at, label }) => {
+    const half = label.length * 3.1, center = Math.max(half + 4, Math.min(at, P - half));
+    if (placed.some(p => Math.abs(p.center - center) < p.half + half + 3)) return;
+    placed.push({ center, half });
+    svg += `<text x="${f(center)}" y="${T + M + 17}" text-anchor="middle">${label}</text>`;
+  });
+
+  const wide = Math.max(1, gap * (gap < 4 ? .75 : .9)), paths = { rise: ["", "", ""], fall: ["", "", ""] };
+  for (let i = a; i <= to; i++) {
+    const c = candles[i], set = paths[c.close < c.open ? "fall" : "rise"], cx = x(i), head = y(Math.max(c.open, c.close)), body = Math.max(1, y(Math.min(c.open, c.close)) - head);
+    set[0] += `M${f(cx)} ${f(y(c.high))}V${f(y(c.low))}`;
+    set[1] += `M${f(cx - wide / 2)} ${f(head)}h${f(wide)}v${f(body)}h-${f(wide)}z`;
+    set[2] += `M${f(cx - wide / 2)} ${H}V${f(vy(c.volume))}h${f(wide)}V${H}z`;
+  }
+  svg += `<g clip-path="url(#plot)">`;
+  Object.keys(paths).forEach(k => svg += `<path d="${paths[k][0]}" stroke="var(--${k})"/><path d="${paths[k][1] + paths[k][2]}" fill="var(--${k})"/>`);
+  const line = (count, key, at) => averageOf(candles, count, Math.max(0, a - 1), Math.min(end, to + 1), key).map(([i, v], n) => (n ? "L" : "M") + f(x(i)) + " " + f(at(v))).join("");
+  svg += `</g><svg y="${T}" width="${P}" height="${M}" viewBox="0 ${T} ${P} ${M}">` + AVERAGES.map(n => `<path d="${line(n, "close", y)}" fill="none" stroke="var(--ma${n})" stroke-width="1.3"/>`).join("") + `</svg><g clip-path="url(#plot)">`
+    + AVERAGES.slice(0, 3).map(n => `<path d="${line(n, "volume", vy)}" fill="none" stroke="var(--ma${n})" stroke-width="1.2"/>`).join("") + `</g>`;
+  const legend = (name, list, at) => {
+    let lx = 8 + name.length * 9.5;
+    svg += `<text x="8" y="${at}">${name}</text>` + list.map(n => { const here = lx; lx += 21 + String(n).length * 7; return `<rect x="${here}" y="${at - 9}" width="8" height="10" fill="var(--ma${n})"/><text x="${here + 11}" y="${at}">${n}</text>`; }).join("");
+  };
+  legend("단순 MA", AVERAGES, 17);
+  legend("거래량 단순 MA", AVERAGES.slice(0, 3), VT - 8);
+  const tag = (at, label, fill) => `<rect x="${P}" y="${f(at - 10)}" width="${R}" height="20" fill="${fill}"/><text class="now" x="${P + 7}" y="${f(at + 4)}">${label}</text>`;
+  if (tagged) svg += tag(priceY, axis(price), "#1565c8");
+  svg += tag(H - 10, short(last.volume), last.close < last.open ? "#1a66c4" : "#c5333d");
+
+  view.at = px => Math.max(a, Math.min(to, Math.round(end - state.right + .5 - (P - px) / gap)));
+  view.move = d => Math.max(a, Math.min(to, (state.hover === null ? to + 1 : view.find()) + d));
+  view.hold = i => i === end ? Infinity : candles[i].t;
+  const tip = $("tip"), i = picked;
+  tip.hidden = !shown;
+  if (!tip.hidden) {
+    const c = candles[i], px = x(i), before = i ? candles[i - 1].close : c.open, rate = (c.close / before - 1) * 100, qty = state.holding.qty;
+    svg += `<path d="M${f(px)} ${T}V${T + M}M${f(px)} ${VT}V${H}M0 ${f(y(c.close))}H${P}" stroke="var(--ink-2)" stroke-dasharray="3 3"/>` + tag(y(c.close), axis(c.close), "#4a6078");
+    const when = unit.ms < DAY ? momentText(c.t) : unit.ms === DAY ? dayName(keyOf(c.t)) : dateText(c.t) + "부터 1주";
+    const html = `<b>${when}</b><br>시작 <b>${axis(c.open)}</b> 마감 <b>${axis(c.close)}</b><br>최고 <b>${axis(c.high)}</b> 최저 <b>${axis(c.low)}</b><br>앞 봉보다 <b class="${rate > 0 ? "up" : rate < 0 ? "down" : ""}">${pct(rate)}</b><br>거래량 <b>${big(c.volume)}</b><br>내 금액 <b>${won(qty * c.close)}</b>`;
+    if (tip.innerHTML !== html) tip.innerHTML = html;
+    tip.style.left = (px > P / 2 ? 8 : P - tip.offsetWidth - 8) + "px";
   }
   const el = box.firstChild;
   el.setAttribute("height", H);
   el.setAttribute("viewBox", `0 0 ${W} ${H}`);
   el.innerHTML = svg;
+  return { candles: seen, missing };
+}
+
+// Listeners sit on #chart because its svg content is replaced on every draw; touchmove would stop firing on a removed node
+function setupChart() {
+  const box = $("chart"), at = p => p.clientX - box.getBoundingClientRect().left, spread = ([a, b]) => Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+  let start = null, mouse = false;
+  const grab = points => {
+    const two = points.length > 1, px = two ? (at(points[0]) + at(points[1])) / 2 : at(points[0]);
+    start = { two, px, x: points[0].clientX, y: points[0].clientY, wide: two ? Math.max(20, spread(points)) : 0, span: state.span, right: state.right, way: "" };
+  };
+  const drag = points => {
+    if (!start.two) {
+      state.right = start.right + (at(points[0]) - start.px) * state.span / view.plot;
+    } else {
+      const share = px => (view.plot - px) / view.plot, spot = start.right + start.span * share(start.px);
+      state.span = start.span * start.wide / Math.max(20, spread(points));
+      limitView();
+      state.right = spot - state.span * share((at(points[0]) + at(points[1])) / 2);
+    }
+    limitView();
+    draw();
+  };
+  box.addEventListener("touchstart", e => {
+    if (e.touches.length > 1 && e.cancelable) e.preventDefault();
+    grab(e.touches);
+  }, { passive: false });
+  box.addEventListener("touchmove", e => {
+    if (!start || start.two !== e.touches.length > 1) grab(e.touches);
+    if (!start.two && !start.way) {
+      const dx = Math.abs(e.touches[0].clientX - start.x), dy = Math.abs(e.touches[0].clientY - start.y);
+      if (Math.max(dx, dy) < 6) return;
+      start.way = dx > dy ? "side" : "page";
+    }
+    if (start.way === "page") return;
+    if (e.cancelable) e.preventDefault();
+    state.hover = null;
+    drag(e.touches);
+  }, { passive: false });
+  box.addEventListener("touchend", e => { if (e.touches.length) grab(e.touches); else start = null; });
+  box.addEventListener("touchcancel", () => start = null);
+
+  box.onpointerdown = e => {
+    mouse = e.pointerType === "mouse";
+    if (!mouse || e.button) return;
+    box.setPointerCapture(e.pointerId);
+    grab([e]);
+  };
+  box.onpointermove = e => {
+    if (e.pointerType !== "mouse" || !view.at) return;
+    if (start) { state.hover = null; drag([e]); }
+    else { state.hover = view.hold(view.at(at(e))); draw(); }
+  };
+  box.onpointerup = box.onpointercancel = e => { if (e.pointerType === "mouse") start = null; };
+  box.onpointerleave = e => { if (e.pointerType === "mouse" && !start) { state.hover = null; draw(); } };
+  box.onblur = () => { state.hover = null; draw(); };
+  box.onclick = e => {
+    if (mouse || !view.at) return;
+    const pick = view.hold(view.at(at(e)));
+    state.hover = pick === state.hover ? null : pick;
+    draw();
+  };
+  box.addEventListener("wheel", e => { e.preventDefault(); if (e.deltaY) zoom(e.deltaY > 0 ? 1.15 : 1 / 1.15, at(e)); }, { passive: false });
+  box.onkeydown = e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key], z = { "+": 1 / 1.4, "=": 1 / 1.4, "-": 1.4 }[e.key];
+    if (d && view.at) { e.preventDefault(); state.hover = view.hold(view.move(d)); draw(); }
+    if (z) zoom(z, view.plot);
+  };
+  $("zoomIn").onclick = () => zoom(1 / 1.5, state.right > 0 ? view.plot / 2 : view.plot);
+  $("zoomOut").onclick = () => zoom(1.5, state.right > 0 ? view.plot / 2 : view.plot);
+  $("toNow").onclick = () => { state.right = -AHEAD; draw(); };
+  $("zoomAll").onclick = () => { pickUnit("D"); state.span = Infinity; state.right = -1; draw(); };
 }
 
 // Simulation data only; never writes to the real holding. price null = that day's close. start null = follows the real holding until the first entry freezes it
@@ -825,7 +973,7 @@ let simUndo = null, editing = 0, weekly = false, priceTyped = false;
 const startHolding = () => sim.start || state.holding;
 // Date key = UTC date of the daily candle start = KST date. Before 09:00 KST the newest key is still yesterday
 const keyOf = t => new Date(t).toISOString().slice(0, 10);
-const FIRST_DAY = keyOf(Math.ceil(START / DAY) * DAY);
+const FIRST_DAY = keyOf(Math.ceil(SIM_START / DAY) * DAY);
 const lastDay = () => keyOf(state.days ? state.days.candles[state.days.candles.length - 1].t : Date.now());
 const dayName = key => new Date(Date.parse(key)).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "short" });
 // Direct index keeps redraws fast with hundreds of entries; the search is the fallback for a missing day
@@ -852,7 +1000,7 @@ function total(buys) {
 function drawSim(now) {
   const { price } = state, start = startHolding(), had = sim.buys.length > 0;
   const ready = price !== null && state.days && sim.buys.every(b => coins(b) !== null);
-  setText("simNote", ready ? "" : state.error || state.daysFailed ? "지난 시세를 불러오지 못했습니다. 30초마다 다시 시도합니다." : "10월 1일 이후 시세를 불러오는 중입니다.");
+  setText("simNote", ready ? "" : state.error ? "지난 시세를 불러오지 못했습니다. 30초마다 다시 시도합니다." : "10월 1일 이후 시세를 불러오는 중입니다.");
   $("simNote").hidden = !!ready;
   drawBuys();
   hints();
@@ -887,20 +1035,20 @@ const setText = (id, text) => { if ($(id).textContent !== text) $(id).textConten
 
 // Buys are booked at the day's close, so each point = coins held after that day's buys x close
 function drawSimChart(start, now) {
-  const days = state.days.candles.filter(c => c.t >= START), box = $("simChart");
+  const days = state.days.candles.filter(c => c.t >= SIM_START), box = $("simChart");
   let held = start.qty;
   const added = {};
   sim.buys.forEach(b => { added[b.day] = (added[b.day] || 0) + coins(b); });
-  const opening = state.all ? state.all.candles[0].open : days.length ? days[0].open : state.price;
-  const points = [{ at: START, price: opening, real: start.qty * opening, more: start.qty * opening }].concat(days.map(c => {
+  const begin = Date.parse(FIRST_DAY), opening = days.length ? days[0].open : state.price;
+  const points = [{ at: begin, price: opening, real: start.qty * opening, more: start.qty * opening }].concat(days.map(c => {
     held += added[keyOf(c.t)] || 0;
-    return { at: Math.max(START, Math.min(c.t + c.ms, now)), day: keyOf(c.t), price: c.close, real: start.qty * c.close, more: held * c.close };
+    return { at: Math.max(begin, Math.min(c.t + c.ms, now)), day: keyOf(c.t), price: c.close, real: start.qty * c.close, more: held * c.close };
   }));
   const W = Math.max(280, box.clientWidth), H = W > 600 ? 320 : 260, L = 20, T = 16, B = 28, f = n => n.toFixed(1);
   const values = points.map(p => p.real).concat(points.map(p => p.more)), { lo, hi, ticks, axis } = scale(Math.min(...values), Math.max(...values));
-  const end = points[points.length - 1], tags = [axis(end.real), axis(end.more)], until = Math.max(end.at, START + HOUR);
+  const end = points[points.length - 1], tags = [axis(end.real), axis(end.more)], until = Math.max(end.at, begin + HOUR);
   const R = 24 + 7 * Math.max(...tags.concat(ticks.map(axis)).map(t => t.length));
-  const x = t => L + (W - L - R) * (t - START) / (until - START), y = v => T + (H - T - B - 8) * (hi - v) / (hi - lo);
+  const x = t => L + (W - L - R) * (t - begin) / (until - begin), y = v => T + (H - T - B - 8) * (hi - v) / (hi - lo);
   // Tags are kept at least 25 px apart
   let moreY = y(end.more), realY = y(end.real);
   const same = !sim.buys.length, near = 25 - Math.abs(moreY - realY);
@@ -908,7 +1056,7 @@ function drawSimChart(start, now) {
   let svg = "";
   for (const v of ticks)
     svg += `<line x1="0" x2="${W - R}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)"/>` + ([moreY, realY].some(t => Math.abs(y(v) - t) < 18) ? "" : `<text x="${W - R + 14}" y="${f(y(v) + 4)}">${axis(v)}</text>`);
-  [0, .5, 1].forEach(k => svg += `<text x="${f(x(START + (until - START) * k))}" y="${H - 8}" text-anchor="${["start", "middle", "end"][k * 2]}">${dayText(START + (until - START) * k)}</text>`);
+  [0, .5, 1].forEach(k => svg += `<text x="${f(x(begin + (until - begin) * k))}" y="${H - 8}" text-anchor="${["start", "middle", "end"][k * 2]}">${dayText(begin + (until - begin) * k)}</text>`);
   const line = name => points.map((p, i) => (i ? "L" : "M") + f(x(p.at)) + " " + f(y(p[name]))).join("");
   svg += `<path d="${line("real")}" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-linejoin="round"/>`
     + `<path d="${line("more")}" fill="none" stroke="var(--surface)" stroke-width="2.5" stroke-linejoin="round"/>`;
@@ -917,12 +1065,12 @@ function drawSimChart(start, now) {
   svg += tag(moreY, tags[1], "var(--surface)", "now");
 
   prepare(box, "실제 그대로와 더 샀다면의 평가금액 비교.", `<div id="simTip" class="tip" hidden></div>`, "simHover");
-  const nearest = pickable(box, points, "simHover", px => START + (px - L) / (W - L - R) * (until - START)), tip = $("simTip");
+  const nearest = pickable(box, points, "simHover", px => begin + (px - L) / (W - L - R) * (until - begin)), tip = $("simTip");
   tip.hidden = state.simHover === null;
   if (!tip.hidden) {
     const p = points[nearest(state.simHover)], px = x(p.at);
     svg += `<line x1="${f(px)}" x2="${f(px)}" y1="${T}" y2="${H - B}" stroke="var(--ink-2)"/>` + ["real", "more"].map(n => `<circle cx="${f(px)}" cy="${f(y(p[n]))}" r="4.5" fill="var(--${n === "more" ? "surface" : "ink-2"})" stroke="var(--page)" stroke-width="2"/>`).join("");
-    tip.innerHTML = `<b>더 샀다면 ${won(p.more)}</b><b>실제 그대로 ${won(p.real)}</b>${p.day ? dayName(p.day) : dateText(START) + " 시작"}, ${priceText(p.price)}`;
+    tip.innerHTML = `<b>더 샀다면 ${won(p.more)}</b><b>실제 그대로 ${won(p.real)}</b>${p.day ? dayName(p.day) : dateText(begin) + " 시작"}, ${priceText(p.price)}`;
     tip.style.left = tipLeft(tip, px, W);
   }
   const el = box.firstChild;
@@ -1116,7 +1264,7 @@ function setGoal(price, typing) {
 $("goalPrice").oninput = () => setGoal(read("goalPrice"), "goalPrice");
 $("goalValue").oninput = () => setGoal(read("goalValue") / state.holding.qty, "goalValue");
 $("goalEven").onclick = () => setGoal(state.holding.buy);
-$("goalTop").onclick = () => { if (state.all) setGoal(summarize(state.all.candles, Date.now()).high.high); };
+$("goalTop").onclick = () => { if (state.head && state.days) setGoal(Math.max(...state.head.concat(state.days.candles.filter(c => c.t >= START)).map(c => c.high))); };
 $("goal10").onclick = () => setGoal(state.price * 1.1);
 $("goal50").onclick = () => setGoal(state.price * 1.5);
 try { setGoal(JSON.parse(localStorage.getItem(GOAL_KEY))); } catch {}
@@ -1126,7 +1274,9 @@ try { known = JSON.parse(localStorage.getItem(HOLDING_KEY)); } catch {}
 if (!valid(known)) known = window.firstHolding;
 if (valid(known)) saveHolding({ qty: known.qty, buy: known.buy });
 
-Object.keys(PERIODS).concat("All").forEach(id => $("view" + id).onclick = () => pickView(id));
+Object.keys(BARS).forEach(id => $("unit" + id).onclick = () => pickUnit(id));
+["All", "View"].forEach(id => $("range" + id).onclick = () => { state.range = id; draw(); });
+setupChart();
 $("daysBox").ontoggle = draw;
 $("daysMore").onclick = () => { state.daysShown += 30; draw(); };
 setupSim();
