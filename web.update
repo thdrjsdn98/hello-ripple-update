@@ -1,0 +1,1144 @@
+MEUCIQDx5nAEao3w5QK5jTbG/8hHihUXjkBi7j4E/TUr4kKaBgIgf5soq+C5ZdljRLVKltR4NXy+ndgyqhA40xYuw6dnSWU=
+5 5
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="web-version" content="5">
+<meta name="needs-app" content="5">
+<meta name="theme-color" content="#14344f">
+<title>내 XRP 실시간 금액</title>
+<style>
+:root {
+  color-scheme: dark;
+  --top: #14344f; --page: #0a1a2a; --deep: #06111c; --panel: #11283d; --ink: #f3f7fb; --ink-2: #a3b6c9; --line: #ffffff17;
+  --up: #ff8f8f; --up-soft: #ff8f8f26; --down: #86b9ff; --down-soft: #86b9ff26; --sea: #46b3c4; --surface: #d5f3f2;
+}
+* { box-sizing: border-box; }
+html { background: var(--deep); }
+body { margin: 0; min-height: 100vh; background: linear-gradient(var(--top), var(--page) 420px, var(--deep)); color: var(--ink); line-height: 1.5;
+  word-break: keep-all; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  font-family: "Pretendard Variable", "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", system-ui, sans-serif; }
+main { max-width: 720px; margin: 0 auto; padding: 24px 20px 48px; }
+h1 { font-size: 1rem; font-weight: 600; margin: 0; }
+p, dl, dd { margin: 0; }
+.muted { color: var(--ink-2); font-size: .8125rem; }
+.up { color: var(--up); } .down { color: var(--down); }
+[hidden] { display: none !important; }
+:focus-visible { outline: 2px solid var(--surface); outline-offset: 3px; border-radius: 6px; }
+
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+#status::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; background: var(--ink-2); }
+#status.live::before { background: var(--sea); box-shadow: 0 0 0 3px #46b3c438; }
+
+#value { font-size: clamp(2.5rem, 13vw, 4.5rem); font-weight: 700; line-height: 1.1; letter-spacing: -.035em; margin-top: 28px; }
+#value.long { font-size: clamp(1.625rem, 8vw, 3rem); }
+#value span { font-size: .5em; font-weight: 500; letter-spacing: 0; margin-left: .12em; color: var(--ink-2); }
+#since { display: flex; flex-wrap: wrap; align-items: center; margin-top: 8px; }
+#change { font-size: .9375rem; font-weight: 600; margin: 4px 10px 0 0; padding: 3px 10px; border-radius: 99px; background: var(--line); }
+#change:empty { display: none; } #change.up { background: var(--up-soft); } #change.down { background: var(--down-soft); }
+#sinceWhen { margin-top: 4px; }
+#holding { margin-top: 8px; }
+
+.views { display: flex; background: #00000038; border-radius: 12px; padding: 4px; margin-top: 24px; }
+.views button { flex: 1; font: inherit; font-size: .8125rem; color: var(--ink-2); background: none; border: 0; border-radius: 9px; min-height: 40px; padding: 0 2px; white-space: nowrap; cursor: pointer; transition: background-color .15s; }
+.views button[aria-pressed="true"] { background: var(--panel); color: var(--ink); font-weight: 600; }
+
+#chart { position: relative; margin: 20px -8px 0 -20px; min-height: 300px; }
+#chart svg { display: block; width: 100%; touch-action: pan-y; }
+#chart text { fill: var(--ink-2); font-size: 11px; }
+#chart .tag { fill: var(--ink); font-size: 12px; font-weight: 600; paint-order: stroke; stroke: var(--page); stroke-width: 4px; stroke-linejoin: round; }
+#chart .now { fill: var(--deep); font-size: 12px; font-weight: 700; }
+#pulse { position: absolute; width: 10px; height: 10px; margin: -5px; border-radius: 50%; background: var(--surface); pointer-events: none; }
+#pulse::after { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; border-radius: 50%; background: var(--sea); z-index: -1; animation: pulse 2.4s ease-out infinite; }
+#pulse.off::after { animation: none; }
+@keyframes pulse { from { transform: scale(1); opacity: .8; } 70%, to { transform: scale(3.6); opacity: 0; } }
+#tip { position: absolute; top: 0; pointer-events: none; background: #1b3a55f2; border-radius: 10px; padding: 7px 12px; font-size: .75rem; white-space: nowrap; color: var(--ink-2); }
+#tip b { display: block; color: var(--ink); font-size: 1rem; }
+#note:not(:empty) { margin-top: 12px; }
+
+h2 { font-size: .9375rem; font-weight: 600; margin: 0; }
+#chart, #stats { transition: opacity .15s; } .wait { opacity: .35; }
+#stats { margin-top: 28px; } #stats h2 { margin-bottom: 18px; }
+.gauge { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--down), #ffffff2e 35%, #ffffff2e 65%, var(--up)); margin: 0 7px; }
+.gauge i { position: absolute; top: 50%; transform: translate(-50%, -50%); }
+#avgMark { width: 2px; height: 16px; background: var(--ink-2); }
+#nowMark { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); border: 3px solid var(--page); box-shadow: 0 0 0 1.5px var(--ink); transition: left .3s; }
+#stats dl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 16px; }
+#stats dl div:nth-child(2) { text-align: center; } #stats dl div:nth-child(3) { text-align: right; }
+#stats dt { font-size: .8125rem; color: var(--ink-2); } #stats dd b { display: block; font-size: clamp(.875rem, 4.1vw, 1.25rem); letter-spacing: -.02em; white-space: nowrap; }
+#stats dd span { display: block; white-space: pre-line; font-size: .75rem; line-height: 1.45; }
+
+#stats.long dl { grid-template-columns: 1fr; } #stats.long dl div { text-align: left; }
+
+.more, #today { background: var(--panel); border-radius: 16px; padding: 0 16px; }
+#today { margin-top: 32px; padding-top: 16px; } #today h2 { margin-bottom: 6px; } #today dd span { margin-left: 8px; font-weight: 400; }
+.more { margin-top: 12px; }
+.more details + details { border-top: 1px solid var(--line); }
+summary { display: flex; justify-content: space-between; align-items: center; min-height: 54px; cursor: pointer; font-size: .9375rem; list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::after { content: ""; width: 7px; height: 7px; margin-right: 4px; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
+.cost { padding-bottom: 12px; font-size: .9375rem; }
+.cost div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; } .cost dt { color: var(--ink-2); } .cost dd { font-weight: 600; text-align: right; }
+.days { list-style: none; margin: 0; padding: 0 0 12px; font-size: .9375rem; }
+.days li { display: grid; grid-template-columns: 1fr auto; padding: 9px 0; border-top: 1px solid var(--line); }
+.days li > :nth-child(even) { text-align: right; } .days b { font-weight: 600; }
+.plain { display: block; width: 100%; font: inherit; font-size: .875rem; color: var(--ink); background: var(--line); border: 0; border-radius: 10px; min-height: 44px; margin-bottom: 16px; cursor: pointer; }
+.chips { display: grid; grid-template-columns: repeat(4, 1fr); grid-gap: 8px; padding-bottom: 14px; } .chips .plain { margin: 0; font-size: .8125rem; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); grid-gap: 12px; padding: 4px 0 12px; }
+form { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; align-items: end; padding: 4px 0 18px; }
+label { font-size: .8125rem; color: var(--ink-2); }
+input { display: block; width: 100%; font: inherit; font-size: 1rem; color: var(--ink); background: var(--page); border: 1px solid #6d86a0;
+  border-radius: 10px; padding: 8px 12px; min-height: 46px; margin-top: 4px; }
+form button { grid-column: 1 / -1; font: inherit; font-weight: 600; color: var(--deep); background: var(--surface); border: 0; border-radius: 10px; min-height: 46px; cursor: pointer; }
+form p { grid-column: 1 / -1; } form p:empty { display: none; }
+#first { margin-top: 24px; } #first form { padding: 14px 0 0; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); margin-top: 14px; }
+.tabs button { flex: 1; font: inherit; font-size: 1rem; color: var(--ink-2); background: none; border: 0; border-bottom: 3px solid transparent; min-height: 48px; padding: 0; cursor: pointer; }
+.tabs button[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-color: var(--surface); }
+#sim > * { margin-top: 24px; } #sim > .more, #sim > .card + .card { margin-top: 12px; }
+.card { background: var(--panel); border-radius: 16px; padding: 16px; }
+.big { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); grid-gap: 18px 12px; }
+.big b { display: block; font-size: clamp(1.75rem, 8.4vw, 2.75rem); line-height: 1.2; letter-spacing: -.03em; white-space: nowrap; color: var(--surface); }
+.big p { font-size: .875rem; }
+table { width: 100%; border-collapse: collapse; font-size: .875rem; } table.long { font-size: .75rem; } table.huge { font-size: .5938rem; }
+th, td { padding: 8px 0; text-align: right; font-weight: 600; } td { white-space: nowrap; padding-left: 10px; } th { color: var(--ink-2); font-weight: 400; } th:first-child { text-align: left; }
+thead th { font-size: .8125rem; } thead th:last-child { color: var(--surface); font-weight: 600; } tbody tr { border-top: 1px solid var(--line); }
+.card details { border-top: 1px solid var(--line); margin-bottom: -16px; } .card summary { min-height: 46px; font-size: .8125rem; color: var(--ink-2); } .card .cost { font-size: .8125rem; }
+#simExtra { margin-top: 10px; }
+.legend { display: flex; font-size: .8125rem; color: var(--ink-2); } .legend span { margin-right: 18px; }
+.legend span::before { content: ""; display: inline-block; width: 16px; height: 3px; border-radius: 2px; margin-right: 7px; vertical-align: 3px; background: var(--surface); } .legend .old::before { background: var(--ink-2); }
+#simChart { position: relative; margin: 8px -8px 0 -20px; min-height: 260px; } #simChart svg { display: block; width: 100%; touch-action: pan-y; }
+#simChart text { fill: var(--ink-2); font-size: 11px; } #simChart .now { fill: var(--deep); font-size: 12px; font-weight: 700; } #simChart .then { fill: var(--ink); font-size: 12px; font-weight: 600; }
+.tip { position: absolute; top: 0; pointer-events: none; background: #1b3a55f2; border-radius: 10px; padding: 7px 12px; font-size: .75rem; white-space: nowrap; color: var(--ink-2); } .tip b { display: block; color: var(--ink); }
+#sim form { padding: 8px 0 0; } #sim .more form { padding: 4px 0 18px; }
+.two { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; grid-gap: 8px; } .two .plain { margin: 0; grid-column: auto; }
+.two .plain[aria-pressed="true"] { background: var(--surface); color: var(--deep); font-weight: 600; }
+.check { display: flex; align-items: center; min-height: 54px; font-size: .9375rem; color: var(--ink); border-top: 1px solid var(--line); cursor: pointer; }
+.check input { width: 20px; min-height: 20px; height: 20px; margin: 0 10px 0 0; accent-color: var(--surface); }
+.buys { list-style: none; margin: 8px 0 0; padding: 0; font-size: .9375rem; }
+.buys li { display: flex; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); } .buys div { flex: 1; min-width: 0; } .buys b { font-weight: 600; margin-right: 8px; white-space: nowrap; } .buys time { white-space: nowrap; margin-right: 8px; } .buys .muted { display: block; }
+.buys button { font: inherit; font-size: .8125rem; color: var(--ink); background: var(--line); border: 0; border-radius: 9px; min-width: 48px; min-height: 40px; margin-left: 6px; cursor: pointer; }
+.row { display: flex; justify-content: space-between; align-items: center; } .row .plain { width: auto; margin: 0; padding: 0 14px; min-height: 40px; }
+#simUndoBox { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+footer { margin-top: 20px; }
+@media (min-width: 600px) { main { padding-top: 48px; } form { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>내 엑스알피(리플)</h1>
+    <p id="status" class="muted" role="status">연결 중</p>
+  </header>
+
+  <section id="first" class="card" hidden>
+    <h2>보유 정보를 넣어 주세요</h2>
+    <p class="muted" style="margin-top: 6px">이 기기에만 저장되고 다른 곳으로 보내지 않습니다.</p>
+    <form id="firstForm" novalidate>
+      <label>보유수량 (XRP)<input id="firstQty" inputmode="decimal" autocomplete="off"></label>
+      <label>매수평균가 (원)<input id="firstBuy" inputmode="decimal" autocomplete="off"></label>
+      <button>시작하기</button>
+      <p id="firstNote" class="muted" role="status"></p>
+    </form>
+  </section>
+
+  <div id="main">
+  <nav class="tabs" aria-label="화면 고르기">
+    <button id="tabReal" aria-pressed="true">내 XRP</button>
+    <button id="tabSim" aria-pressed="false">모의투자</button>
+  </nav>
+
+  <div id="real">
+  <p id="value">-</p>
+  <p id="since"><b id="change"></b><span id="sinceWhen" class="muted"></span></p>
+  <p id="holding" class="muted"></p>
+
+  <div class="views" id="views" role="group" aria-label="그래프 기간" hidden>
+    <button id="viewHour">1시간</button>
+    <button id="viewDay">1일</button>
+    <button id="viewWeek">1주</button>
+    <button id="viewMonth">1개월</button>
+    <button id="viewAll">전체</button>
+  </div>
+  <div id="chart"></div>
+  <p id="note" class="muted" role="status"></p>
+
+  <section id="stats" aria-labelledby="statsTitle" hidden>
+    <h2 id="statsTitle"></h2>
+    <div class="gauge" aria-hidden="true"><i id="avgMark"></i><i id="nowMark"></i></div>
+    <dl>
+      <div><dt>최저점</dt><dd><b id="low"></b><span class="muted" id="lowPrice"></span><span class="muted" id="lowAt"></span></dd></div>
+      <div><dt>평균</dt><dd><b id="avg"></b><span class="muted" id="avgPrice"></span></dd></div>
+      <div><dt>최고점</dt><dd><b id="high"></b><span class="muted" id="highPrice"></span><span class="muted" id="highAt"></span></dd></div>
+    </dl>
+  </section>
+
+  <section id="today" aria-labelledby="todayTitle" hidden>
+    <h2 id="todayTitle">오늘의 움직임</h2>
+    <dl class="cost">
+      <div><dt>어제 마감</dt><dd id="todayPrev"></dd></div>
+      <div><dt>최고</dt><dd id="todayHigh"></dd></div>
+      <div><dt>최저</dt><dd id="todayLow"></dd></div>
+      <div><dt>업비트 거래량</dt><dd id="todayVolume"></dd></div>
+      <div><dt>업비트 거래대금</dt><dd id="todayMoney"></dd></div>
+    </dl>
+  </section>
+
+  <div class="more">
+    <details id="daysBox">
+      <summary>날짜별 기록</summary>
+      <p id="daysNote" class="muted"></p>
+      <ul id="days" class="days"></ul>
+      <button id="daysMore" class="plain" hidden>지난 기록 더 보기</button>
+    </details>
+    <details>
+      <summary>목표 금액 계산</summary>
+      <div class="pair">
+        <label>XRP가 이 가격이면 (원)<input id="goalPrice" inputmode="decimal" autocomplete="off"></label>
+        <label>내 금액은 (원)<input id="goalValue" inputmode="decimal" autocomplete="off"></label>
+      </div>
+      <div class="chips">
+        <button id="goalEven" class="plain">본전</button>
+        <button id="goalTop" class="plain">최고점</button>
+        <button id="goal10" class="plain">+10%</button>
+        <button id="goal50" class="plain">+50%</button>
+      </div>
+      <dl id="goalResult" class="cost" hidden>
+        <div><dt>지금보다</dt><dd id="goalGap"></dd></div>
+        <div><dt>금액 차이</dt><dd id="goalDiff"></dd></div>
+        <div><dt>매수 원금보다</dt><dd id="goalProfit"></dd></div>
+      </dl>
+    </details>
+    <details>
+      <summary id="sinceTitle">시작부터의 변화</summary>
+      <dl class="cost">
+        <div><dt>시작할 때 금액</dt><dd id="sinceFirst"></dd></div>
+        <div><dt>변화</dt><dd id="sinceChange"></dd></div>
+        <div><dt>변화율</dt><dd id="sinceRate"></dd></div>
+      </dl>
+    </details>
+    <details>
+      <summary>매수 원금과 비교</summary>
+      <dl class="cost">
+        <div><dt>평가손익</dt><dd id="pl"></dd></div>
+        <div><dt>수익률</dt><dd id="rate"></dd></div>
+        <div><dt>매수금액</dt><dd id="cost"></dd></div>
+        <div><dt>매수평균가</dt><dd id="buyPrice"></dd></div>
+        <div><dt>본전까지</dt><dd id="breakEven"></dd></div>
+      </dl>
+    </details>
+    <details>
+      <summary>보유 정보 바꾸기</summary>
+      <form id="form" novalidate>
+        <label>보유수량 (XRP)<input id="qty" inputmode="decimal" autocomplete="off"></label>
+        <label>매수평균가 (원)<input id="buy" inputmode="decimal" autocomplete="off"></label>
+        <button>저장</button>
+        <p id="formNote" class="muted" role="status"></p>
+      </form>
+    </details>
+  </div>
+
+  <footer class="muted">시작부터 지금까지 현재 보유수량을 그대로 갖고 있었다고 보고 계산합니다. 업비트 KRW-XRP 체결가 기준이며 수수료는 넣지 않았습니다. 하루는 업비트와 같이 오전 9시에 시작합니다. <span class="version"></span></footer>
+  </div>
+
+  <div id="sim" hidden>
+    <p id="simNote" class="muted" role="status"></p>
+
+    <section class="card big" aria-label="더 샀다면 달라지는 것">
+      <div><p class="muted">평균단가</p><b id="simDrop"></b><p id="simDropText" class="muted"></p></div>
+      <div><p class="muted">본전까지</p><b id="simEven"></b><p id="simEvenText" class="muted"></p></div>
+    </section>
+
+    <section class="card">
+      <table id="simTable">
+        <thead><tr><th scope="col"><span id="simNow"></span></th><th scope="col">실제 그대로</th><th scope="col">더 샀다면</th></tr></thead>
+        <tbody id="simRows"></tbody>
+      </table>
+      <details>
+        <summary>평가손익 금액 보기</summary>
+        <dl class="cost">
+          <div><dt>실제 그대로</dt><dd id="simLossReal"></dd></div>
+          <div><dt>더 샀다면</dt><dd id="simLossSim"></dd></div>
+        </dl>
+      </details>
+    </section>
+
+    <section aria-labelledby="simChartTitle">
+      <h2 id="simChartTitle">평가금액 비교</h2>
+      <p class="legend" style="margin-top: 8px"><span class="old">실제 그대로</span><span>더 샀다면</span></p>
+      <div id="simChart"></div>
+      <p id="simExtra" class="muted"></p>
+    </section>
+
+    <section class="card" id="buyCard">
+      <h2 id="buyTitle">이날 더 샀다면</h2>
+      <form id="buyForm" novalidate>
+        <label>날짜<input id="buyDate" type="date" min="2026-10-01"></label>
+        <label>투자금 (원)<input id="buyWon" inputmode="numeric" autocomplete="off" placeholder="100,000"></label>
+        <label style="grid-column: 1 / -1">XRP 가격 (원)<input id="buyAt" inputmode="decimal" autocomplete="off"></label>
+        <p id="buyHint" class="muted"></p>
+        <button id="buySave">추가</button>
+        <button id="buyCancel" type="button" class="plain" style="margin: 0" hidden>수정 취소</button>
+        <p id="buyNote" class="muted" role="status"></p>
+      </form>
+    </section>
+
+    <div class="more">
+      <details id="planBox">
+        <summary>매일·매주 한 번에 추가</summary>
+        <form id="planForm" novalidate>
+          <div class="two" role="group" aria-label="얼마나 자주">
+            <button id="planDaily" type="button" class="plain" aria-pressed="true">매일</button>
+            <button id="planWeekly" type="button" class="plain" aria-pressed="false">매주</button>
+          </div>
+          <label>시작 날짜<input id="planFrom" type="date" min="2026-10-01" value="2026-10-01"></label>
+          <label>끝 날짜<input id="planTo" type="date" min="2026-10-01"></label>
+          <label style="grid-column: 1 / -1">한 번에 넣을 금액 (원)<input id="planWon" inputmode="numeric" autocomplete="off" placeholder="10,000"></label>
+          <p id="planHint" class="muted" role="status"></p>
+          <button>한 번에 추가</button>
+        </form>
+      </details>
+      <details>
+        <summary>10월 1일 보유분</summary>
+        <form id="startForm" novalidate>
+          <label>수량 (XRP)<input id="startQty" inputmode="decimal" autocomplete="off"></label>
+          <label>평균단가 (원)<input id="startBuy" inputmode="decimal" autocomplete="off"></label>
+          <button>저장</button>
+          <button id="startSame" type="button" class="plain" style="margin: 0">지금 보유와 같게</button>
+          <p id="startNote" class="muted" role="status"></p>
+        </form>
+      </details>
+      <label class="check"><input id="simFee" type="checkbox">매수 수수료 0.05% 넣어서 계산</label>
+    </div>
+
+    <section class="card">
+      <div class="row"><h2 id="buysTitle">모의투자 기록</h2><button id="buysClear" class="plain" hidden>모두 지우기</button></div>
+      <div id="simUndoBox" class="row" hidden><span id="simUndoText" class="muted" role="status"></span><button id="simUndo" class="plain">되돌리기</button></div>
+      <ul id="buys" class="buys"></ul>
+      <button id="buysMore" class="plain" style="margin: 8px 0 0" hidden>기록 더 보기</button>
+    </section>
+
+    <footer class="muted">10월 1일 보유분을 팔지 않고 그대로 둔 경우와, 거기에 더 산 경우를 비교합니다. 종가는 업비트 일봉 기준이라 그 날짜의 다음 날 오전 9시 가격입니다. 이 기록은 폰에만 저장되고 실제 보유 정보는 바꾸지 않습니다. <span class="version"></span></footer>
+  </div>
+  </div>
+</main>
+
+<script>
+// Read by the Android shell: appFailed or a missing appReady makes it roll back a downloaded page
+window.appReady = window.appFailed = false;
+addEventListener("error", () => window.appFailed = true);
+
+// Tracking start. Must sit on a 15-minute mark, or the first candle would include prices from before the start.
+const START = Date.parse("2026-10-01T00:00:00+09:00");
+const HOLDING_KEY = "xrp-holding", GOAL_KEY = "xrp-goal", SIM_KEY = "xrp-sim";
+// Upbit KRW market fee, 0.05 %. Update here if Upbit changes it
+const FEE = .0005;
+
+const REST = "https://api.upbit.com/v1/candles/";
+const SOCKET = "wss://api.upbit.com/websocket/v1";
+const MARKET = "KRW-XRP";
+const MIN = 60000, HOUR = 60 * MIN, DAY = 24 * HOUR;
+// Upbit hard limit per request
+const PAGE = 200;
+// Upbit limits web origins to 1 request per 10 s (HTTP 429 if lowered). file:// gets the normal 10 per s limit.
+const GAP = location.protocol === "file:" ? 200 : 10500;
+// Reconnect delay; faster retries can be refused by the Upbit connection limit
+const RETRY = 10500;
+// Silent-drop detection: XRP normally trades every second or so, 60 s of silence means a dead socket
+const SILENCE = 60000;
+// Candle length grows with elapsed time. All up to 15 min align with START; longer ones need the head fill in loadAll().
+const UNITS = [1, 3, 5, 15, 60, 240].map(m => ({ ms: m * MIN, path: "minutes/" + m })).concat({ ms: DAY, path: "days" });
+const FINE = UNITS[3];
+// Each period must fit in one 200-candle request. Upbit minute units: 1, 3, 5, 10, 15, 30, 60, 240 only
+const PERIODS = {
+  Hour: { name: "최근 1시간", span: HOUR, unit: UNITS[0] },
+  Day: { name: "최근 1일", span: DAY, unit: { ms: 10 * MIN, path: "minutes/10" } },
+  Week: { name: "최근 1주", span: 7 * DAY, unit: UNITS[4] },
+  Month: { name: "최근 1개월", span: 30 * DAY, unit: UNITS[5] },
+};
+const DAYS = UNITS[UNITS.length - 1];
+
+const $ = id => document.getElementById(id);
+const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
+const priceText = n => n.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "원";
+const signed = n => (Math.round(n) > 0 ? "+" : "") + won(n);
+const change = (n, rate) => Math.round(n) === 0 ? "변화 없음" : signed(n) + " (" + pct(rate) + ")";
+const big = n => n >= 1e8 ? (n / 1e8).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "억" : (n / 1e4).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "만";
+const pct = n => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
+const tone = n => Math.round(n) > 0 ? "up" : Math.round(n) < 0 ? "down" : "";
+const dayText = t => new Date(t).toLocaleDateString("ko-KR", { month: "numeric", day: "numeric" });
+const timeText = t => new Date(t).toLocaleTimeString("ko-KR", { hour: "numeric", minute: "2-digit" });
+// Shown time is as precise as the candle. Daily candles run 09:00-09:00 KST, hence two dates.
+const dateText = t => new Date(t).toLocaleDateString("ko-KR", { month: "long", day: "numeric" });
+const whenText = (t, ms) => {
+  const from = dateText(t), last = new Date(t + ms - 1);
+  if (ms >= DAY) return from === dateText(last) ? from
+    : from + "~" + (last.getMonth() === new Date(t).getMonth() ? last.getDate() + "일" : dateText(last));
+  if (ms < HOUR) return from + "\n" + timeText(t);
+  const [a, b] = [t, t + ms].map(at => new Date(at).toLocaleTimeString("ko-KR", { hour: "numeric" }));
+  return from + "\n" + (a.slice(0, 2) === b.slice(0, 2) ? a.slice(0, -1) + "~" + b.slice(3) : a + "~" + b);
+};
+
+// stale = connection was lost and the gap is not refilled yet; high/low may be incomplete
+const state = { holding: { qty: 0, buy: 0 }, price: null, all: null, days: null, series: {}, today: null, view: "All", viewFailed: false, daysShown: 14, daysFailed: false, goal: null, tab: "Real", buysShown: 14, simHover: null, live: false, connected: false, stale: false, error: "", hover: null, shown: null };
+
+// Average = time-weighted, mid of open and close per candle. It can shift slightly when the candle length changes.
+function summarize(candles, now) {
+  let high = candles[0], low = candles[0], sum = 0, time = 0;
+  candles.forEach((c, i) => {
+    if (c.high > high.high) high = c;
+    if (c.low < low.low) low = c;
+    const span = Math.max(1, (candles[i + 1] ? candles[i + 1].t : now) - c.t);
+    sum += (c.open + c.close) / 2 * span;
+    time += span;
+  });
+  return { high, low, avg: sum / time };
+}
+
+// Trades older than the last candle are ignored; they are already in the downloaded candles
+function addTrade(series, price, at) {
+  if (!series || !series.candles.length) return;
+  const last = series.candles[series.candles.length - 1], t = Math.floor(at / series.unit.ms) * series.unit.ms;
+  if (t > last.t && at >= last.t + last.ms) series.candles.push({ t, ms: series.unit.ms, open: price, high: price, low: price, close: price });
+  else if (at >= last.t) {
+    last.high = Math.max(last.high, price);
+    last.low = Math.min(last.low, price);
+    last.close = price;
+  }
+}
+
+// Single queue: all candle requests count against the same Upbit limit
+let queue = Promise.resolve(), lastCall = -Infinity;
+function request(url) {
+  const run = async () => {
+    const wait = lastCall + GAP - performance.now();
+    if (wait > 0) await new Promise(r => setTimeout(r, wait));
+    lastCall = performance.now();
+    // Timeout: without it one hung request blocks the whole queue. It must cover the body too. AbortSignal.timeout is missing in Android WebView below 103
+    const cut = new AbortController(), timer = setTimeout(() => cut.abort(), 15000);
+    try {
+      const res = await fetch(url, { signal: cut.signal });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  };
+  const result = queue.then(run);
+  queue = result.catch(() => {});
+  return result;
+}
+
+// No "to" on the newest page: a slow device clock would cut off the current candle. "to" is exclusive on Upbit. candle_date_time_utc has no "Z" suffix; without adding it times shift by the local offset.
+async function getCandles(unit, from, to) {
+  const found = [];
+  let end = to || Date.now();
+  while (end > from) {
+    const count = Math.min(PAGE, Math.ceil((end - from) / unit.ms) + 2);
+    const page = await request(REST + unit.path + "?market=" + MARKET + "&count=" + count
+      + (to || found.length ? "&to=" + new Date(end).toISOString().slice(0, 19) + "Z" : ""));
+    const list = page.map(c => ({ t: Date.parse(c.candle_date_time_utc + "Z"), ms: unit.ms, open: c.opening_price, high: c.high_price, low: c.low_price, close: c.trade_price,
+      prev: c.prev_closing_price, volume: c.candle_acc_trade_volume, money: c.candle_acc_trade_price }));
+    found.push(...list.filter(c => c.t >= from));
+    if (list.length < count || !list.length) break;
+    end = list[list.length - 1].t;
+  }
+  return found.reverse();
+}
+
+// Head fill: without it a long first candle would bring in highs and lows from before START
+const heads = {};
+async function loadAll(now) {
+  const unit = UNITS.find(u => (now - START) / u.ms <= PAGE) || UNITS[UNITS.length - 1];
+  const edge = Math.ceil(START / unit.ms) * unit.ms;
+  const body = await getCandles(unit, edge);
+  // Head is cached: it never changes, and refetching costs 10 s per request on a web address
+  if (edge > START && !heads[unit.path]) {
+    const head = await getCandles(FINE, START, edge);
+    if (!head.length) throw new Error("empty");
+    heads[unit.path] = head;
+  }
+  return { unit, candles: (heads[unit.path] || []).concat(body) };
+}
+
+// Trades received during a download are replayed from here; otherwise a short spike could be missed
+let recent = [];
+function replay(series) {
+  recent.forEach(([price, at]) => addTrade(series, price, at));
+  return series;
+}
+
+let loading = false, again = false, lastLoad = 0;
+async function load() {
+  // Do not drop this second request: a reconnect during a slow load would leave the high/low wrong for good
+  if (loading) { again = true; return; }
+  loading = true;
+  do {
+    again = false;
+    lastLoad = Date.now();
+    try {
+      const all = await loadAll(Date.now());
+      if (!all.candles.length) throw new Error("empty");
+      state.all = replay(all);
+      if (state.price === null || !state.live) state.price = all.candles[all.candles.length - 1].close;
+      if (!again) state.stale = false;
+      state.error = "";
+    } catch (e) {
+      // Network down, blocked host/CORS, timeout or HTTP error (429 = rate limit). Retried by watch().
+      state.error = e.name === "AbortError" ? "업비트 응답이 늦음" : e.name === "TypeError" ? "인터넷 연결 안 됨" : e.message;
+    }
+    draw();
+    // Separate try blocks: a failure here never affects the stats since START. Cached periods are dropped because they may miss the gap
+    if (!again && !state.error) {
+      Object.keys(state.series).forEach(id => { if (id !== state.view) delete state.series[id]; });
+      await loadDays();
+      if (!again) await loadView();
+    }
+  } while (again);
+  loading = false;
+  lastLoad = Date.now();
+  draw();
+}
+
+// Daily candles start at 09:00 KST. The candle before START is used only as the previous close
+async function loadDays() {
+  try {
+    const candles = await getCandles(DAYS, Math.floor(START / DAY) * DAY);
+    if (!candles.length) throw new Error("empty");
+    state.days = replay({ unit: DAYS, candles });
+    state.daysFailed = false;
+    // Fallback: the ticker is the normal source for today
+    if (!state.live || !state.today) state.today = { ...candles[candles.length - 1] };
+  } catch {
+    // Old daily candles are kept on failure; watch() retries
+    state.daysFailed = true;
+  }
+  draw();
+}
+
+// A period is offered only when its candles are shorter than those of the full chart
+const offered = id => state.all && state.all.unit.ms > PERIODS[id].unit.ms;
+async function loadView() {
+  const id = state.view;
+  if (id === "All" || !offered(id)) return;
+  const { unit, span } = PERIODS[id];
+  let failed = false;
+  try { state.series[id] = replay({ unit, candles: await getCandles(unit, Math.floor((Date.now() - span) / unit.ms) * unit.ms) }); }
+  catch { delete state.series[id]; failed = true; }
+  if (id === state.view) state.viewFailed = failed;
+  draw();
+}
+const pickView = id => {
+  state.view = id;
+  state.hover = null;
+  state.viewFailed = false;
+  if (id !== "All" && !state.series[id]) loadView();
+  draw();
+};
+
+let socket = null, lastMessage = 0, lastConnect = -Infinity, retryTimer = 0;
+function connect() {
+  clearTimeout(retryTimer);
+  const wait = lastConnect + RETRY - Date.now();
+  if (wait > 0) { retryTimer = setTimeout(connect, wait); return; }
+  lastConnect = lastMessage = Date.now();
+  if (socket) { socket.onclose = socket.onmessage = null; socket.close(); }
+  const ws = socket = new WebSocket(SOCKET);
+  ws.binaryType = "arraybuffer";
+  ws.onopen = () => {
+    ws.send(JSON.stringify([{ ticket: "xrp-" + Date.now() }, { type: "ticker", codes: [MARKET] }]));
+    // Refill on every open, the first included: the socket does not send trades from before it opened
+    if (state.connected) state.stale = true;
+    load();
+  };
+  ws.onmessage = e => {
+    // Upbit sends JSON as a binary frame
+    const m = JSON.parse(typeof e.data === "string" ? e.data : new TextDecoder().decode(e.data));
+    if (!(m.trade_price > 0)) return;
+    lastMessage = Date.now();
+    state.live = state.connected = true;
+    state.price = m.trade_price;
+    recent.push([m.trade_price, m.trade_timestamp]);
+    if (recent[0][1] < m.trade_timestamp - 4 * MIN) recent = recent.filter(([, at]) => at >= m.trade_timestamp - 2 * MIN);
+    [state.all, state.days, ...Object.values(state.series)].forEach(series => addTrade(series, m.trade_price, m.trade_timestamp));
+    if (m.prev_closing_price > 0) state.today = { prev: m.prev_closing_price, high: m.high_price, low: m.low_price, volume: m.acc_trade_volume, money: m.acc_trade_price };
+    draw();
+  };
+  ws.onclose = disconnected;
+}
+function disconnected() {
+  state.live = false;
+  state.stale = true;
+  // Must be cleared: replaying old trades over newer candles freezes the price while the socket is down
+  recent = [];
+  connect();
+  draw();
+}
+
+// Watchdog: recovers silent socket drops, failed loads, and polls every 30 s while the socket is down
+function watch() {
+  const now = Date.now();
+  if (now - lastMessage > SILENCE) disconnected();
+  // Skipped on daily candles: there is no longer unit, so it would reload forever
+  const tooMany = state.all && state.all.unit.ms < DAY && state.all.candles.length > PAGE * 1.5;
+  const missing = !state.live || state.error || state.stale || tooMany || !state.days || state.daysFailed || (state.view !== "All" && offered(state.view) && !state.series[state.view]);
+  if (missing && !loading && now - lastLoad > 30000) load();
+  draw();
+}
+
+// Coalesces bursts of trades into one redraw per frame
+let frame = 0;
+function draw() {
+  if (!frame) frame = requestAnimationFrame(() => { frame = 0; render(); window.appReady = true; });
+}
+
+function render() {
+  const { holding, price, all } = state, now = Date.now();
+  $("first").hidden = valid(holding);
+  $("main").hidden = !valid(holding);
+  $("status").className = "muted" + (state.live ? " live" : "");
+  const status = state.live ? "실시간" : state.connected ? "다시 연결 중" : "연결 중";
+  if ($("status").textContent !== status) $("status").textContent = status;
+  if (!valid(holding)) return;
+  const period = state.view !== "All" && all && offered(state.view) ? PERIODS[state.view] : null, series = period && state.series[state.view];
+  const waiting = period && !series;
+  const note = state.error ? "지난 시세를 불러오지 못했습니다 (" + state.error + "). 30초마다 다시 시도합니다."
+    : !all ? "시작 이후 시세를 불러오는 중입니다."
+    : waiting ? PERIODS[state.view].name + (state.viewFailed ? " 시세를 불러오지 못했습니다. 30초마다 다시 시도합니다." : " 시세를 불러오는 중입니다.")
+    : state.stale ? "끊긴 동안의 시세를 확인하는 중입니다. 최고점과 최저점이 바뀔 수 있습니다." : "";
+  if ($("note").textContent !== note) $("note").textContent = note;
+
+  if (state.tab === "Sim") { drawSim(now); return; }
+  $("holding").textContent = holding.qty.toLocaleString("ko-KR", { maximumFractionDigits: 8 }) + " XRP" + (price ? " × " + priceText(price) : "");
+  if (price === null) return;
+  const value = holding.qty * price, cost = holding.qty * holding.buy;
+  const amount = won(value);
+  if ($("value").textContent !== amount) {
+    const unit = document.createElement("span");
+    unit.textContent = "원";
+    // replaceChildren is missing in Android WebView below 86
+    $("value").textContent = "";
+    $("value").append(amount.slice(0, -1), unit);
+    // Flash is decoration only; skipped on first load and when the device asks for reduced motion
+    if (state.shown && state.shown !== price && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+      $("value").animate([{ color: price > state.shown ? "#ff8f8f" : "#86b9ff" }, { color: "#f3f7fb" }], 900);
+  }
+  state.shown = price;
+  $("value").className = $("stats").className = amount.length > 12 ? "long" : "";
+  document.title = won(value) + " 내 XRP";
+  $("pl").textContent = signed(value - cost);
+  $("rate").textContent = pct((price / holding.buy - 1) * 100);
+  $("pl").className = $("rate").className = tone(value - cost);
+  $("cost").textContent = won(cost);
+  $("buyPrice").textContent = priceText(holding.buy);
+  $("breakEven").textContent = price >= holding.buy ? "본전을 넘었습니다" : pct((holding.buy / price - 1) * 100) + " 오르면 됩니다";
+  drawToday();
+  drawDays();
+  drawGoal();
+
+  // Interlock: stats stay hidden until the history since START is loaded
+  $("stats").hidden = !all;
+  if (!all) return;
+  const first = all.candles[0].open, since = holding.qty * (price - first);
+  $("sinceTitle").textContent = dateText(START) + "부터의 변화";
+  $("sinceFirst").textContent = won(holding.qty * first);
+  $("sinceChange").textContent = signed(since);
+  $("sinceRate").textContent = pct((price / first - 1) * 100);
+  $("sinceChange").className = $("sinceRate").className = tone(since);
+
+  Object.keys(PERIODS).forEach(id => $("view" + id).hidden = !offered(id));
+  $("views").hidden = !Object.keys(PERIODS).some(offered);
+  Object.keys(PERIODS).concat("All").forEach(id => $("view" + id).setAttribute("aria-pressed", id === (period ? state.view : "All")));
+  // Dimmed = the chart and stats still belong to the previous period
+  $("chart").className = waiting ? "wait" : "";
+  if (waiting) { $("stats").classList.add("wait"); return; }
+  const candles = period ? series.candles.filter(c => c.t + c.ms > now - period.span) : all.candles;
+  if (!candles.length) return;
+  $("statsTitle").textContent = period ? period.name : dateText(START) + "부터";
+  const s = summarize(candles, now);
+  [["high", s.high.high], ["avg", s.avg], ["low", s.low.low]].forEach(([id, p]) => {
+    $(id).textContent = won(holding.qty * p);
+    $(id + "Price").textContent = priceText(p);
+  });
+  // Position is clamped to 0-100 %: price can briefly be ahead of the candles
+  const place = p => (s.high.high > s.low.low ? Math.max(0, Math.min(1, (p - s.low.low) / (s.high.high - s.low.low))) * 100 : 50) + "%";
+  $("avgMark").style.left = place(s.avg);
+  $("nowMark").style.left = place(price);
+  $("highAt").textContent = whenText(s.high.t, s.high.ms);
+  $("lowAt").textContent = whenText(s.low.t, s.low.ms);
+
+  drawChart(candles, s, now);
+}
+
+// Basis = prev_closing_price; Upbit's day rolls over at 09:00 KST
+function drawToday() {
+  const { today, price, holding: { qty } } = state;
+  $("today").hidden = !today;
+  if (!today) return;
+  const diff = qty * (price - today.prev);
+  $("change").textContent = change(diff, (price / today.prev - 1) * 100);
+  $("change").className = tone(diff);
+  $("sinceWhen").textContent = "어제보다";
+  const both = (id, p) => {
+    const small = document.createElement("span");
+    small.className = "muted";
+    small.textContent = priceText(p);
+    $(id).textContent = won(qty * p);
+    $(id).append(small);
+  };
+  both("todayPrev", today.prev);
+  both("todayHigh", Math.max(today.high, price));
+  both("todayLow", Math.min(today.low, price));
+  $("todayVolume").textContent = big(today.volume) + " XRP";
+  $("todayMoney").textContent = big(today.money) + "원";
+}
+
+// Rows are built only while the section is open. Dates forced to KST to match Upbit's day
+let daysHtml = "";
+function drawDays() {
+  if (!$("daysBox").open) return;
+  const list = state.days ? state.days.candles : [], qty = state.holding.qty;
+  const rows = list.map((c, i) => ({ c, prev: i ? list[i - 1].close : c.prev })).filter(({ c }) => c.t >= START).reverse();
+  const ups = rows.filter(({ c, prev }) => c.close > prev).length, downs = rows.filter(({ c, prev }) => c.close < prev).length;
+  $("daysNote").textContent = rows.length ? `${rows.length}일 중 오른 날 ${ups}일, 내린 날 ${downs}일` + (ups + downs < rows.length ? `, 그대로인 날 ${rows.length - ups - downs}일` : "") : state.days ? "아직 기록이 없습니다." : "날짜별 기록을 불러오는 중입니다.";
+  const html = rows.slice(0, state.daysShown).map(({ c, prev }, i) => {
+    const date = dayName(keyOf(c.t)), diff = qty * (c.close - prev);
+    return `<li><span>${i ? date : "오늘"}</span><b>${won(qty * c.close)}</b><span class="muted">${priceText(c.close)}</span><span class="${tone(diff)}">${change(diff, (c.close / prev - 1) * 100)}</span></li>`;
+  }).join("");
+  if (html !== daysHtml) $("days").innerHTML = daysHtml = html;
+  $("daysMore").hidden = rows.length <= state.daysShown;
+}
+
+function drawGoal() {
+  const { goal, price, holding: { qty, buy } } = state;
+  $("goalResult").hidden = !goal;
+  if (!goal) return;
+  $("goalGap").textContent = goal > price ? pct((goal / price - 1) * 100) + " 오르면 됩니다" : "이미 넘은 가격입니다";
+  $("goalDiff").textContent = signed(qty * (goal - price));
+  $("goalProfit").textContent = goal === buy ? "본전" : change(qty * (goal - buy), (goal / buy - 1) * 100);
+  $("goalDiff").className = tone(qty * (goal - price));
+  $("goalProfit").className = tone(qty * (goal - buy));
+}
+
+// Y axis helper for both charts. Zoomed to the data, does not start at zero
+function scale(lo, hi) {
+  // Minimum span 0.4 % of the value; prevents a zero-height scale when the price is flat
+  const pad = Math.max((hi - lo) * .12, hi * .004 - (hi - lo)) / 2;
+  lo -= pad; hi += pad;
+  const raw = (hi - lo) / 4, base = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].find(m => m * base >= raw) * base;
+  const axis = v => hi >= 100000 ? (v / 10000).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "만" : v.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+  const ticks = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
+  return { lo, hi, ticks, axis };
+}
+
+// svg element is reused; replacing it would drop focus and the pointer on every trade
+function prepare(box, label, extra, key) {
+  if (box.firstChild) return;
+  box.innerHTML = `<svg tabindex="0" role="img" aria-label="${label} 좌우 화살표로 값을 볼 수 있습니다."></svg>` + extra;
+  const el = box.firstChild;
+  el.onpointermove = el.onpointerdown = e => { state[key] = box.at(e.clientX - el.getBoundingClientRect().left); draw(); };
+  el.onpointerleave = el.onblur = () => { state[key] = null; draw(); };
+  el.onkeydown = e => {
+    const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (d) { e.preventDefault(); state[key] = box.move(d); draw(); }
+  };
+}
+// Infinity = newest point selected
+function pickable(box, points, key, timeAt) {
+  const last = points.length - 1, hold = i => i === last ? Infinity : points[i].at;
+  const nearest = t => t === Infinity ? last : points.reduce((a, b, i) => Math.abs(b.at - t) < Math.abs(points[a].at - t) ? i : a, 0);
+  box.at = px => hold(nearest(timeAt(px)));
+  box.move = d => hold(Math.max(0, Math.min(last, state[key] === null ? last : nearest(state[key]) + d)));
+  return nearest;
+}
+const tipLeft = (tip, px, W) => Math.max(0, px > W / 2 ? px - tip.offsetWidth - 10 : Math.min(px + 10, W - tip.offsetWidth)) + "px";
+
+// Y axis is zoomed to the data and does not start at zero
+function drawChart(candles, marks, now) {
+  if (!candles.length) return;
+  const box = $("chart"), qty = state.holding.qty, W = Math.max(280, box.clientWidth), H = W > 600 ? 360 : 300, L = 20, T = 26, B = 28;
+  const from = candles[0].t, until = Math.max(now, from + 5 * MIN);
+  // First point = opening price at the start of the range
+  const points = [{ at: from, price: candles[0].open, high: candles[0].open, low: candles[0].open }]
+    .concat(candles.map(c => ({ at: Math.max(from, Math.min(c.t + c.ms, now)), price: c.close, high: c.high, low: c.low, c })));
+  const { lo, hi, ticks, axis } = scale(Math.min(...points.map(p => p.low)) * qty, Math.max(...points.map(p => p.high)) * qty);
+  // 20 px below the plot keeps the low label clear of the time labels
+  const nowText = axis(points[points.length - 1].price * qty);
+  const R = 24 + 7 * Math.max(nowText.length, ...ticks.map(v => axis(v).length));
+  const x = t => L + (W - L - R) * (t - from) / (until - from), y = v => T + (H - T - B - 20) * (hi - v) / (hi - lo);
+  const f = n => n.toFixed(1), yp = p => y(p * qty);
+
+  let svg = "";
+  const end = points[points.length - 1], endY = yp(end.price);
+  // Tick label hidden within 18 px of the current amount tag
+  for (const v of ticks)
+    svg += `<line x1="0" x2="${W - R}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)"/>` + (Math.abs(y(v) - endY) < 18 ? "" : `<text x="${W - R + 14}" y="${f(y(v) + 4)}">${axis(v)}</text>`);
+  const label = until - from > 2 * DAY ? dayText : timeText;
+  [0, .5, 1].forEach(k => svg += `<text x="${f(x(from + (until - from) * k))}" y="${H - 8}" text-anchor="${["start", "middle", "end"][k * 2]}">${label(from + (until - from) * k)}</text>`);
+  const line = points.map((p, i) => (i ? "L" : "M") + f(x(p.at)) + " " + f(yp(p.price))).join("");
+  const range = points.map((p, i) => (i ? "L" : "M") + f(x(p.at)) + " " + f(yp(p.high))).join("") + points.slice().reverse().map(p => "L" + f(x(p.at)) + " " + f(yp(p.low))).join("") + "Z";
+  svg += `<defs><linearGradient id="water" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="var(--sea)" stop-opacity=".5"/><stop offset="1" stop-color="var(--sea)" stop-opacity="0"/></linearGradient></defs>`
+    + `<path d="${line}L${f(x(end.at))} ${H - B}L${f(x(from))} ${H - B}Z" fill="url(#water)"/><path d="${range}" fill="var(--surface)" opacity=".07"/>`;
+  svg += `<line x1="${L}" x2="${W - R}" y1="${f(yp(marks.avg))}" y2="${f(yp(marks.avg))}" stroke="var(--ink-2)" stroke-width="1.5" stroke-dasharray="6 4"/>`;
+  svg += `<path d="${line}" fill="none" stroke="var(--surface)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const mark = (c, price, color, name, dy) => {
+    const px = x(points.find(p => p.c === c).at), side = px < L + 40 ? "start" : px > W - R - 40 ? "end" : "middle";
+    svg += `<circle cx="${f(px)}" cy="${f(yp(price))}" r="5" fill="var(--${color})" stroke="var(--page)" stroke-width="2"/><text class="tag" x="${f(px)}" y="${f(yp(price) + dy)}" text-anchor="${side}">${name}</text>`;
+    return { px, y: yp(price) + dy };
+  };
+  const tags = [mark(marks.high, marks.high.high, "up", "최고", -10), mark(marks.low, marks.low.low, "down", "최저", 19)];
+  // Avoids overlapping labels when the high or low is near the left edge and close to the average
+  const avgY = yp(marks.avg) - 6, crowded = tags.some(t => t.px < L + 70 && Math.abs(t.y - avgY) < 18);
+  svg += `<text class="tag" x="${crowded ? W - R - 4 : L + 4}" y="${f(avgY)}" text-anchor="${crowded ? "end" : "start"}">평균</text>`;
+  svg += `<rect x="${W - R + 7}" y="${f(endY - 11)}" width="${R - 9}" height="22" rx="6" fill="var(--surface)"/><text class="now" x="${W - R + 14}" y="${f(endY + 4)}">${nowText}</text>`;
+
+  prepare(box, "내 XRP 금액 변화.", `<i id="pulse"></i><div id="tip" hidden></div>`, "hover");
+  const nearest = pickable(box, points, "hover", px => from + (px - L) / (W - L - R) * (until - from));
+  $("pulse").style.left = f(x(end.at)) + "px";
+  $("pulse").style.top = f(endY) + "px";
+  $("pulse").className = state.live ? "" : "off";
+  const tip = $("tip");
+  tip.hidden = state.hover === null;
+  if (state.hover !== null) {
+    const p = points[nearest(state.hover)], px = x(p.at);
+    svg += `<line x1="${f(px)}" x2="${f(px)}" y1="${T}" y2="${H - B}" stroke="var(--ink-2)"/><circle cx="${f(px)}" cy="${f(yp(p.price))}" r="5" fill="var(--surface)" stroke="var(--page)" stroke-width="2"/>`;
+    const amount = document.createElement("b");
+    amount.textContent = won(p.price * qty);
+    tip.textContent = "";
+    tip.append(amount, dayText(p.at) + " " + timeText(p.at) + ", " + priceText(p.price));
+    tip.style.left = tipLeft(tip, px, W);
+  }
+  const el = box.firstChild;
+  el.setAttribute("height", H);
+  el.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  el.innerHTML = svg;
+}
+
+// Simulation data only; never writes to the real holding. price null = that day's close. start null = follows the real holding until the first entry freezes it
+const sim = { start: null, fee: false, buys: [] };
+let simUndo = null, editing = 0, weekly = false, priceTyped = false;
+const startHolding = () => sim.start || state.holding;
+// Date key = UTC date of the daily candle start = KST date. Before 09:00 KST the newest key is still yesterday
+const keyOf = t => new Date(t).toISOString().slice(0, 10);
+const FIRST_DAY = keyOf(Math.ceil(START / DAY) * DAY);
+const lastDay = () => keyOf(state.days ? state.days.candles[state.days.candles.length - 1].t : Date.now());
+const dayName = key => new Date(Date.parse(key)).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul", month: "long", day: "numeric", weekday: "short" });
+// Direct index keeps redraws fast with hundreds of entries; the search is the fallback for a missing day
+const closeOf = key => {
+  if (!state.days) return null;
+  const list = state.days.candles, t = Date.parse(key), at = list[(t - list[0].t) / DAY], c = at && at.t === t ? at : list.find(c => c.t === t);
+  return c ? c.close : null;
+};
+const validDay = key => /^\d{4}-\d\d-\d\d$/.test(key) && key >= FIRST_DAY && key <= lastDay();
+const qtyText = n => n.toLocaleString("ko-KR", { maximumFractionDigits: 4 });
+
+// Fee is taken out of the entered amount; the total invested stays as typed. Null = no price for that day yet
+function coins(buy) {
+  const price = buy.price || closeOf(buy.day);
+  return price ? buy.won / (sim.fee ? 1 + FEE : 1) / price : null;
+}
+function total(buys) {
+  const { qty, buy } = startHolding();
+  const all = { qty, cost: qty * buy };
+  buys.forEach(b => { all.qty += coins(b); all.cost += b.won; });
+  return { ...all, avg: all.cost / all.qty };
+}
+
+function drawSim(now) {
+  const { price } = state, start = startHolding(), had = sim.buys.length > 0;
+  const ready = price !== null && state.days && sim.buys.every(b => coins(b) !== null);
+  setText("simNote", ready ? "" : state.error || state.daysFailed ? "지난 시세를 불러오지 못했습니다. 30초마다 다시 시도합니다." : "10월 1일 이후 시세를 불러오는 중입니다.");
+  $("simNote").hidden = !!ready;
+  drawBuys();
+  hints();
+  ["simDrop", "simEven"].forEach(id => $(id).closest("section").classList.toggle("wait", !ready));
+  if (!ready) return;
+
+  const real = total([]), more = total(sim.buys), drop = more.avg - real.avg;
+  const even = r => price >= r.avg ? "본전 넘음" : pct((r.avg / price - 1) * 100);
+  setText("simDrop", Math.abs(drop) < .05 ? priceText(real.avg) : (drop > 0 ? "+" : "") + priceText(drop));
+  setText("simDropText", !had ? "아래에 투자금을 넣으면 얼마나 내려가는지 보여드립니다." : `${priceText(real.avg)} → ${priceText(more.avg)} (${pct((more.avg / real.avg - 1) * 100)})`);
+  setText("simEven", even(more));
+  setText("simEvenText", had ? "실제 그대로면 " + even(real) : "XRP가 이만큼 오르면 본전입니다.");
+
+  setText("simNow", "현재가 " + priceText(price));
+  const rate = r => (price / r.avg - 1) * 100;
+  const rows = [
+    ["평균단가", r => priceText(r.avg)],
+    ["평가%", r => pct(rate(r)), r => tone(price - r.avg)],
+    ["평가금액", r => won(r.qty * price)],
+    ["총 투자금", r => won(r.cost)],
+    ["보유수량", r => qtyText(r.qty)],
+  ];
+  $("simRows").innerHTML = rows.map(([name, text, color]) => `<tr><th scope="row">${name}</th>${[real, more].map(r => `<td class="${color ? color(r) : ""}">${text(r)}</td>`).join("")}</tr>`).join("");
+  const digits = won(Math.max(more.cost, more.qty * price)).length;
+  $("simTable").className = digits > 13 ? "huge" : digits > 11 ? "long" : "";
+  setText("simLossReal", signed(real.qty * price - real.cost));
+  setText("simLossSim", signed(more.qty * price - more.cost));
+  setText("simExtra", had ? `'더 샀다면'에는 추가로 넣은 ${won(more.cost - real.cost)}이 들어 있어 그만큼 선이 더 높습니다.` : "");
+  drawSimChart(start, now);
+}
+const setText = (id, text) => { if ($(id).textContent !== text) $(id).textContent = text; };
+
+// Buys are booked at the day's close, so each point = coins held after that day's buys x close
+function drawSimChart(start, now) {
+  const days = state.days.candles.filter(c => c.t >= START), box = $("simChart");
+  let held = start.qty;
+  const added = {};
+  sim.buys.forEach(b => { added[b.day] = (added[b.day] || 0) + coins(b); });
+  const opening = state.all ? state.all.candles[0].open : days.length ? days[0].open : state.price;
+  const points = [{ at: START, price: opening, real: start.qty * opening, more: start.qty * opening }].concat(days.map(c => {
+    held += added[keyOf(c.t)] || 0;
+    return { at: Math.max(START, Math.min(c.t + c.ms, now)), day: keyOf(c.t), price: c.close, real: start.qty * c.close, more: held * c.close };
+  }));
+  const W = Math.max(280, box.clientWidth), H = W > 600 ? 320 : 260, L = 20, T = 16, B = 28, f = n => n.toFixed(1);
+  const values = points.map(p => p.real).concat(points.map(p => p.more)), { lo, hi, ticks, axis } = scale(Math.min(...values), Math.max(...values));
+  const end = points[points.length - 1], tags = [axis(end.real), axis(end.more)], until = Math.max(end.at, START + HOUR);
+  const R = 24 + 7 * Math.max(...tags.concat(ticks.map(axis)).map(t => t.length));
+  const x = t => L + (W - L - R) * (t - START) / (until - START), y = v => T + (H - T - B - 8) * (hi - v) / (hi - lo);
+  // Tags are kept at least 25 px apart
+  let moreY = y(end.more), realY = y(end.real);
+  const same = !sim.buys.length, near = 25 - Math.abs(moreY - realY);
+  if (!same && near > 0) { const up = moreY <= realY ? 1 : -1; moreY -= up * near / 2; realY += up * near / 2; }
+  let svg = "";
+  for (const v of ticks)
+    svg += `<line x1="0" x2="${W - R}" y1="${f(y(v))}" y2="${f(y(v))}" stroke="var(--line)"/>` + ([moreY, realY].some(t => Math.abs(y(v) - t) < 18) ? "" : `<text x="${W - R + 14}" y="${f(y(v) + 4)}">${axis(v)}</text>`);
+  [0, .5, 1].forEach(k => svg += `<text x="${f(x(START + (until - START) * k))}" y="${H - 8}" text-anchor="${["start", "middle", "end"][k * 2]}">${dayText(START + (until - START) * k)}</text>`);
+  const line = name => points.map((p, i) => (i ? "L" : "M") + f(x(p.at)) + " " + f(y(p[name]))).join("");
+  svg += `<path d="${line("real")}" fill="none" stroke="var(--ink-2)" stroke-width="2" stroke-linejoin="round"/>`
+    + `<path d="${line("more")}" fill="none" stroke="var(--surface)" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const tag = (at, text, fill, name) => `<rect x="${W - R + 7}" y="${f(at - 11)}" width="${R - 9}" height="22" rx="6" fill="${fill}"/><text class="${name}" x="${W - R + 14}" y="${f(at + 4)}">${text}</text>`;
+  if (!same) svg += tag(realY, tags[0], "#35516b", "then");
+  svg += tag(moreY, tags[1], "var(--surface)", "now");
+
+  prepare(box, "실제 그대로와 더 샀다면의 평가금액 비교.", `<div id="simTip" class="tip" hidden></div>`, "simHover");
+  const nearest = pickable(box, points, "simHover", px => START + (px - L) / (W - L - R) * (until - START)), tip = $("simTip");
+  tip.hidden = state.simHover === null;
+  if (!tip.hidden) {
+    const p = points[nearest(state.simHover)], px = x(p.at);
+    svg += `<line x1="${f(px)}" x2="${f(px)}" y1="${T}" y2="${H - B}" stroke="var(--ink-2)"/>` + ["real", "more"].map(n => `<circle cx="${f(px)}" cy="${f(y(p[n]))}" r="4.5" fill="var(--${n === "more" ? "surface" : "ink-2"})" stroke="var(--page)" stroke-width="2"/>`).join("");
+    tip.innerHTML = `<b>더 샀다면 ${won(p.more)}</b><b>실제 그대로 ${won(p.real)}</b>${p.day ? dayName(p.day) : dateText(START) + " 시작"}, ${priceText(p.price)}`;
+    tip.style.left = tipLeft(tip, px, W);
+  }
+  const el = box.firstChild;
+  el.setAttribute("height", H);
+  el.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  el.innerHTML = svg;
+}
+
+// Rebuilding on every trade would swallow taps on the edit/delete buttons, so live numbers are kept out of the rows
+let buysHtml = "";
+function drawBuys() {
+  const list = sim.buys.slice().sort((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : b.id - a.id), today = lastDay();
+  setText("buysTitle", list.length ? `모의투자 기록 ${list.length}줄` : "모의투자 기록");
+  $("buysClear").hidden = !list.length;
+  $("buysMore").hidden = list.length <= state.buysShown;
+  $("simUndoBox").hidden = !simUndo;
+  if (simUndo) setText("simUndoText", simUndo.text);
+  const html = list.length ? list.slice(0, state.buysShown).map(b => {
+    const close = closeOf(b.day), live = !b.price && b.day === today;
+    const how = b.price ? priceText(b.price) + " (직접 입력)" : live ? "현재가 (마감 전)" : close ? priceText(close) + " (종가)" : "종가 불러오는 중";
+    return `<li><div><time>${dayName(b.day)}</time> <b>${won(b.won)}</b><span class="muted">${how}${live || coins(b) === null ? "" : ", " + qtyText(coins(b)) + " XRP"}</span></div>`
+      + `<button data-edit="${b.id}" aria-label="${dayName(b.day)} ${won(b.won)} 수정">수정</button><button data-delete="${b.id}" aria-label="${dayName(b.day)} ${won(b.won)} 삭제">삭제</button></li>`;
+  }).join("") : `<li class="muted">아직 기록이 없습니다. 날짜와 투자금을 넣어 보세요.</li>`;
+  if (html !== buysHtml) $("buys").innerHTML = buysHtml = html;
+}
+
+// priceTyped = manual price; clearing the box returns to the automatic close
+function hints() {
+  const day = $("buyDate").value, last = lastDay();
+  ["buyDate", "planFrom", "planTo"].forEach(id => { if ($(id).max !== last) $(id).max = last; });
+  if (!day && document.activeElement !== $("buyDate") && !$("buyDate").dataset.set) { $("buyDate").value = last; $("buyDate").dataset.set = 1; }
+  if (!$("planTo").value && !$("planTo").dataset.set && state.days) { $("planTo").value = last; $("planTo").dataset.set = 1; }
+  const close = validDay($("buyDate").value) ? closeOf($("buyDate").value) : null;
+  if (!priceTyped && document.activeElement !== $("buyAt")) { const text = close ? close.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) : ""; if ($("buyAt").value !== text) $("buyAt").value = text; }
+  const amount = read("buyWon"), price = priceTyped ? read("buyAt") : close;
+  const source = priceTyped ? "직접 입력한 가격입니다. 칸을 비우면 종가로 돌아갑니다." : !close ? "" : $("buyDate").value === last ? "아직 마감 전이라 현재가로 계산하고, 마감되면 종가로 바뀝니다." : dayName($("buyDate").value) + " 종가입니다. 직접 고칠 수도 있습니다.";
+  setText("buyHint", source + (amount > 0 && price > 0 ? ` ${qtyText(amount / (sim.fee ? 1 + FEE : 1) / price)} XRP를 삽니다.` : ""));
+  const days = planDays(), each = read("planWon");
+  setText("planHint", days.length ? `${days.length}번` + (each > 0 ? `, 모두 ${won(each * days.length)}을 넣습니다.` : " 삽니다. 금액을 넣어 주세요.") : `${dayName(FIRST_DAY)}부터 ${dayName(last)}까지의 날짜를 넣어 주세요.`);
+}
+function planDays() {
+  const from = $("planFrom").value, to = $("planTo").value, days = [];
+  if (validDay(from) && validDay(to)) for (let t = Date.parse(from); t <= Date.parse(to); t += (weekly ? 7 : 1) * DAY) days.push(keyOf(t));
+  return days;
+}
+
+// Freezing start here keeps later edits of the real holding out of the simulation
+function changeBuys(buys, text) {
+  simUndo = text ? { buys: sim.buys, text } : null;
+  if (buys.length && !sim.start) sim.start = { ...state.holding };
+  sim.buys = buys;
+  if (!buys.some(b => b.id === editing)) stopEditing();
+  saveSim();
+}
+function saveSim() {
+  let saved = true;
+  try { localStorage.setItem(SIM_KEY, JSON.stringify(sim)); } catch { saved = false; }
+  fillStart();
+  draw();
+  return saved ? "" : " 이 기기는 저장을 막고 있어 이번에만 적용됩니다.";
+}
+const nextId = () => sim.buys.reduce((a, b) => Math.max(a, b.id), 0) + 1;
+function fillStart() {
+  $("startQty").value = startHolding().qty;
+  $("startBuy").value = startHolding().buy;
+}
+function stopEditing() {
+  editing = 0;
+  priceTyped = false;
+  $("buyWon").value = "";
+  $("buyTitle").textContent = "이날 더 샀다면";
+  $("buySave").textContent = "추가";
+  $("buyCancel").hidden = true;
+}
+
+function setupSim() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(SIM_KEY));
+    if (saved) {
+      if (valid(saved.start)) sim.start = { qty: saved.start.qty, buy: saved.start.buy };
+      sim.fee = saved.fee === true;
+      // Corrupt entries are skipped one by one
+      if (Array.isArray(saved.buys)) sim.buys = saved.buys.filter(b => b && b.won > 0 && Number.isFinite(b.won) && /^\d{4}-\d\d-\d\d$/.test(b.day) && b.day >= FIRST_DAY && (b.price === null || b.price > 0)).map((b, i) => ({ id: i + 1, day: b.day, won: b.won, price: b.price }));
+    }
+  } catch {}
+  $("simFee").checked = sim.fee;
+  fillStart();
+  ["Real", "Sim"].forEach(id => $("tab" + id).onclick = () => {
+    state.tab = id;
+    state.hover = state.simHover = null;
+    $("real").hidden = id !== "Real";
+    $("sim").hidden = id !== "Sim";
+    ["Real", "Sim"].forEach(t => $("tab" + t).setAttribute("aria-pressed", t === id));
+    if (!sim.start) fillStart();
+    scrollTo(0, 0);
+    draw();
+  });
+
+  $("buyDate").oninput = $("buyWon").oninput = $("planFrom").oninput = $("planTo").oninput = $("planWon").oninput = draw;
+  $("buyAt").oninput = () => { priceTyped = $("buyAt").value.trim() !== ""; draw(); };
+  $("buyAt").onblur = draw;
+  $("buyForm").onsubmit = e => {
+    e.preventDefault();
+    const day = $("buyDate").value, amount = read("buyWon"), price = priceTyped ? read("buyAt") : null;
+    const wrong = !validDay(day) ? `${dayName(FIRST_DAY)}부터 ${dayName(lastDay())}까지의 날짜를 넣어 주세요.`
+      : !(amount > 0 && Number.isFinite(amount)) ? "투자금을 0보다 큰 숫자로 넣어 주세요."
+      : price !== null && !(price > 0 && Number.isFinite(price)) ? "가격을 0보다 큰 숫자로 넣거나 칸을 비워 주세요." : "";
+    if (wrong) { $("buyNote").textContent = wrong; return; }
+    const buy = { id: editing || nextId(), day, won: amount, price }, was = editing;
+    priceTyped = false;
+    changeBuys(was ? sim.buys.map(b => b.id === was ? buy : b) : sim.buys.concat(buy), was ? "1줄을 고쳤습니다." : "1줄을 추가했습니다.");
+    stopEditing();
+    const effect = sim.buys.every(b => coins(b) !== null) ? ` 평균단가가 ${priceText(total([]).avg)}에서 ${priceText(total(sim.buys).avg)}이 됐습니다.` : "";
+    $("buyNote").textContent = `${dayName(day)} ${won(amount)}을 ${was ? "고쳤습니다" : "추가했습니다"}.` + effect + saveSim();
+  };
+  $("buyCancel").onclick = () => { stopEditing(); $("buyNote").textContent = ""; draw(); };
+  $("planDaily").onclick = $("planWeekly").onclick = e => {
+    weekly = e.currentTarget === $("planWeekly");
+    $("planDaily").setAttribute("aria-pressed", !weekly);
+    $("planWeekly").setAttribute("aria-pressed", weekly);
+    draw();
+  };
+  $("planForm").onsubmit = e => {
+    e.preventDefault();
+    const days = planDays(), each = read("planWon"), id = nextId();
+    if (!days.length || !(each > 0 && Number.isFinite(each))) { $("planWon").focus(); draw(); return; }
+    changeBuys(sim.buys.concat(days.map((day, i) => ({ id: id + i, day, won: each, price: null }))), `${days.length}줄을 추가했습니다.`);
+    $("planBox").open = false;
+    $("simUndoBox").hidden = false;
+    $("simUndoBox").scrollIntoView({ block: "center" });
+  };
+  $("buys").onclick = e => {
+    const { edit, delete: remove } = e.target.dataset;
+    if (remove) changeBuys(sim.buys.filter(b => b.id !== +remove), "1줄을 지웠습니다.");
+    if (!edit) return;
+    const b = sim.buys.find(b => b.id === +edit);
+    editing = b.id;
+    priceTyped = b.price !== null;
+    $("buyDate").value = b.day;
+    $("buyWon").value = b.won.toLocaleString("ko-KR");
+    $("buyAt").value = b.price || "";
+    $("buyTitle").textContent = "기록 고치기";
+    $("buySave").textContent = "고친 내용 저장";
+    $("buyCancel").hidden = false;
+    $("buyNote").textContent = "";
+    $("buyCard").scrollIntoView({ block: "center" });
+    draw();
+  };
+  $("buysClear").onclick = () => changeBuys([], `${sim.buys.length}줄을 모두 지웠습니다.`);
+  $("simUndo").onclick = () => changeBuys(simUndo.buys, "");
+  $("buysMore").onclick = () => { state.buysShown += 30; draw(); };
+  $("simFee").onchange = () => { sim.fee = $("simFee").checked; saveSim(); };
+  const keepStart = (holding, text) => {
+    if (!valid(holding)) { $("startNote").textContent = "수량과 평균단가를 0보다 큰 숫자로 넣어 주세요."; return; }
+    sim.start = { ...holding };
+    $("startNote").textContent = text + saveSim();
+  };
+  $("startForm").onsubmit = e => { e.preventDefault(); keepStart({ qty: read("startQty"), buy: read("startBuy") }, "저장했습니다."); };
+  $("startSame").onclick = () => keepStart(state.holding, "지금 보유와 같게 맞췄습니다.");
+}
+
+const read = id => $(id).value.trim() === "" ? NaN : Number($(id).value.replace(/,/g, ""));
+const valid = h => h && Number.isFinite(h.qty) && h.qty > 0 && Number.isFinite(h.buy) && h.buy > 0;
+// false = localStorage blocked; the holding then lasts only until the page closes
+function saveHolding(holding) {
+  state.holding = holding;
+  $("qty").value = holding.qty;
+  $("buy").value = holding.buy;
+  let saved = true;
+  try { localStorage.setItem(HOLDING_KEY, JSON.stringify(holding)); } catch { saved = false; }
+  setGoal(state.goal);
+  return saved;
+}
+const askHolding = (qty, buy, note) => {
+  const holding = { qty: read(qty), buy: read(buy) };
+  if (!valid(holding)) { $(note).textContent = "보유수량과 매수평균가를 0보다 큰 숫자로 입력하세요."; return; }
+  $(note).textContent = saveHolding(holding) ? "저장했습니다." : "이번에만 적용됩니다. 이 브라우저는 저장을 막고 있습니다.";
+};
+$("form").onsubmit = e => { e.preventDefault(); askHolding("qty", "buy", "formNote"); };
+$("firstForm").onsubmit = e => { e.preventDefault(); askHolding("firstQty", "firstBuy", "firstNote"); };
+document.querySelectorAll(".version").forEach(el => el.textContent = "화면 버전 " + document.querySelector("meta[name=web-version]").content + ".");
+// Goal is stored as a price (localStorage), so it survives a change of quantity
+function setGoal(price, typing) {
+  state.goal = Number.isFinite(price) && price > 0 ? price : null;
+  const fill = (id, n, digits) => { if (id !== typing) $(id).value = state.goal ? n.toLocaleString("ko-KR", { maximumFractionDigits: digits }) : ""; };
+  fill("goalPrice", state.goal, 1);
+  fill("goalValue", state.goal * state.holding.qty, 0);
+  try { localStorage.setItem(GOAL_KEY, JSON.stringify(state.goal)); } catch {}
+  draw();
+}
+$("goalPrice").oninput = () => setGoal(read("goalPrice"), "goalPrice");
+$("goalValue").oninput = () => setGoal(read("goalValue") / state.holding.qty, "goalValue");
+$("goalEven").onclick = () => setGoal(state.holding.buy);
+$("goalTop").onclick = () => { if (state.all) setGoal(summarize(state.all.candles, Date.now()).high.high); };
+$("goal10").onclick = () => setGoal(state.price * 1.1);
+$("goal50").onclick = () => setGoal(state.price * 1.5);
+try { setGoal(JSON.parse(localStorage.getItem(GOAL_KEY))); } catch {}
+// firstHolding is injected by the Android shell. This file is published: keep real holdings out of it
+let known = null;
+try { known = JSON.parse(localStorage.getItem(HOLDING_KEY)); } catch {}
+if (!valid(known)) known = window.firstHolding;
+if (valid(known)) saveHolding({ qty: known.qty, buy: known.buy });
+
+Object.keys(PERIODS).concat("All").forEach(id => $("view" + id).onclick = () => pickView(id));
+$("daysBox").ontoggle = draw;
+$("daysMore").onclick = () => { state.daysShown += 30; draw(); };
+setupSim();
+addEventListener("resize", draw);
+// Phones suspend sockets in the background; 10 s without data on return means reconnect
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && Date.now() - lastMessage > 10000) disconnected();
+});
+draw();
+load();
+connect();
+setInterval(watch, 5000);
+</script>
+</body>
+</html>
