@@ -1,11 +1,11 @@
-MEUCIFEMZx/2PFXpj6HQydHsPPVu/Mlb6h9exNDGWMtSOp3zAiEA+cfHFX6T4ASSY/WgapUI2L+O3YB5s3yMpDJeuOhk2pM=
-6 5
+MEUCICcFUy1zcMwasZLT9kzhwf1SvPQiguNfEccVwR/61MCqAiEAsP48XCzfUo7grXKGt1EbU55jfz5ls2oTAcKcrpRHg6o=
+7 5
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="web-version" content="6">
+<meta name="web-version" content="7">
 <meta name="needs-app" content="5">
 <meta name="theme-color" content="#14344f">
 <title>내 XRP 실시간 금액</title>
@@ -77,6 +77,9 @@ h2 { font-size: .9375rem; font-weight: 600; margin: 0; }
 summary { display: flex; justify-content: space-between; align-items: center; min-height: 54px; cursor: pointer; font-size: .9375rem; list-style: none; }
 summary::-webkit-details-marker { display: none; }
 summary::after { content: ""; width: 7px; height: 7px; margin-right: 4px; border: solid var(--ink-2); border-width: 0 2px 2px 0; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
+.chips .plain { grid-column: auto; } #alerts b { display: block; }
+summary span { margin: 0 auto 0 10px; } .off { background: var(--up-soft); border-radius: 10px; padding: 12px 14px; font-size: .875rem; } .off .plain { margin: 10px 0 0; } #widgetNote:not(:empty) { padding-bottom: 16px; }
+.more details[hidden] + details { border-top: 0; }
 details[open] > summary::after { transform: translateY(2px) rotate(225deg); }
 .cost { padding-bottom: 12px; font-size: .9375rem; }
 .cost div { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; } .cost dt { color: var(--ink-2); } .cost dd { font-weight: 600; text-align: right; }
@@ -93,6 +96,7 @@ input { display: block; width: 100%; font: inherit; font-size: 1rem; color: var(
 form button { grid-column: 1 / -1; font: inherit; font-weight: 600; color: var(--deep); background: var(--surface); border: 0; border-radius: 10px; min-height: 46px; cursor: pointer; }
 form p { grid-column: 1 / -1; } form p:empty { display: none; }
 #first { margin-top: 24px; } #first form { padding: 14px 0 0; }
+#appUpdate { margin-top: 16px; } #appUpdate .plain { margin: 10px 0 0; background: var(--surface); color: var(--deep); font-weight: 600; } #appUpdateNote:not(:empty) { margin-top: 10px; }
 .tabs { display: flex; border-bottom: 1px solid var(--line); margin-top: 14px; }
 .tabs button { flex: 1; font: inherit; font-size: 1rem; color: var(--ink-2); background: none; border: 0; border-bottom: 3px solid transparent; min-height: 48px; padding: 0; cursor: pointer; }
 .tabs button[aria-pressed="true"] { color: var(--ink); font-weight: 700; border-color: var(--surface); }
@@ -145,6 +149,11 @@ footer { margin-top: 20px; }
   </section>
 
   <div id="main">
+  <section id="appUpdate" class="card" hidden>
+    <p id="appUpdateText"></p>
+    <button id="appUpdateGo" class="plain">업데이트</button>
+    <p id="appUpdateNote" class="muted" role="status"></p>
+  </section>
   <nav class="tabs" aria-label="화면 고르기">
     <button id="tabReal" aria-pressed="true">내 XRP</button>
     <button id="tabSim" aria-pressed="false">모의투자</button>
@@ -198,6 +207,30 @@ footer { margin-top: 20px; }
   </section>
 
   <div class="more">
+    <details id="alertBox" hidden>
+      <summary>가격 알림<span id="alertCount" class="muted"></span></summary>
+      <form id="alertForm" novalidate>
+        <label style="grid-column: 1 / -1">XRP가 이 가격이 되면 알림 (원)<input id="alertPrice" inputmode="decimal" autocomplete="off"></label>
+        <p id="alertHint" class="muted"></p>
+        <div class="chips" style="grid-column: 1 / -1; padding: 0">
+          <button id="alertEven" type="button" class="plain">본전</button>
+          <button id="alertUp" type="button" class="plain">+5%</button>
+          <button id="alertUp10" type="button" class="plain">+10%</button>
+          <button id="alertDown" type="button" class="plain">-5%</button>
+        </div>
+        <button>알림 추가</button>
+        <p id="alertNote" class="muted" role="status"></p>
+      </form>
+      <div id="alertOff" class="off" hidden><p>폰에서 이 앱의 알림이 꺼져 있어 울리지 않습니다.</p><button id="alertAllow" class="plain">알림 켜기</button></div>
+      <ul id="alerts" class="buys"></ul>
+      <p id="alertInfo" class="muted" style="padding: 10px 0 16px"></p>
+    </details>
+    <details id="widgetBox" hidden>
+      <summary>홈 화면 위젯</summary>
+      <p class="muted" style="padding-bottom: 12px">앱을 열지 않고 홈 화면에서 내 금액과 어제보다의 변화를 봅니다. 폰을 쓰는 동안 10분쯤마다 바뀌고, 위젯의 화살표를 누르면 바로 바뀝니다.</p>
+      <button id="widgetAdd" class="plain">홈 화면에 위젯 놓기</button>
+      <p id="widgetNote" class="muted" role="status"></p>
+    </details>
     <details id="daysBox">
       <summary>날짜별 기록</summary>
       <p id="daysNote" class="muted"></p>
@@ -609,6 +642,7 @@ function render() {
     : state.stale ? "끊긴 동안의 시세를 확인하는 중입니다. 최고점과 최저점이 바뀔 수 있습니다." : "";
   if ($("note").textContent !== note) $("note").textContent = note;
 
+  drawAppUpdate();
   if (state.tab === "Sim") { drawSim(now); return; }
   $("holding").textContent = holding.qty.toLocaleString("ko-KR", { maximumFractionDigits: 8 }) + " XRP" + (price ? " × " + priceText(price) : "");
   if (price === null) return;
@@ -634,6 +668,7 @@ function render() {
   $("buyPrice").textContent = priceText(holding.buy);
   $("breakEven").textContent = price >= holding.buy ? "본전을 넘었습니다" : pct((holding.buy / price - 1) * 100) + " 오르면 됩니다";
   drawToday();
+  drawAlerts();
   drawDays();
   drawGoal();
 
@@ -967,6 +1002,65 @@ function setupChart() {
   $("zoomAll").onclick = () => { pickUnit("D"); state.span = Infinity; state.right = -1; draw(); };
 }
 
+// ---- Price alerts and widget ----
+// window.App = Android bridge (MainActivity.Bridge). Missing in browsers and app versions before 1.4.0
+const phone = window.App && typeof App.addAlert === "function" ? App : null;
+let alertsHtml = "", lastState = null, readAt = 0;
+function phoneState(fresh) {
+  if (fresh || !lastState || Date.now() - readAt > 1000 || Date.now() < readAt) { lastState = JSON.parse(phone.state()); readAt = Date.now(); }
+  return lastState;
+}
+function drawAlerts() {
+  if (!phone) return;
+  const { alerts, checked, notify, max } = phoneState(), waiting = alerts.filter(a => !a.done);
+  setText("alertCount", waiting.length ? waiting.length + "개 켜짐" : "");
+  if (!$("alertBox").open) return;
+  $("alertOff").hidden = notify || !waiting.length;
+  const target = read("alertPrice"), typed = target > 0 && Number.isFinite(target) && state.price;
+  setText("alertHint", typed ? `지금보다 ${pct((target / state.price - 1) * 100)}, 내 금액 ${won(state.holding.qty * target)}` : "");
+  const html = alerts.slice().sort((a, b) => !!a.done - !!b.done || b.price - a.price).map(a => `<li><div><b>${priceText(a.price)}${a.up ? "까지 오르면" : "까지 내려오면"}</b><span class="muted">`
+    + (a.done ? momentText(a.done) + "에 알렸습니다" : "내 금액 " + won(state.holding.qty * a.price)) + `</span></div><button data-id="${a.id}" aria-label="${priceText(a.price)} 알림 삭제">삭제</button></li>`).join("");
+  if (html !== alertsHtml) $("alerts").innerHTML = alertsHtml = html;
+  setText("alertInfo", (waiting.length && checked ? "마지막 확인 " + momentText(checked) + ". " : "") + "앱을 꺼 두어도 5~10분마다 확인합니다. 폰의 절전 설정에 따라 더 늦을 수 있습니다. 한 번 울린 알림은 꺼집니다."
+    + (alerts.length >= max ? ` 알림은 ${max}개까지 넣을 수 있습니다.` : ""));
+}
+// Offered version comes from app.version (AppUpdate.look)
+function drawAppUpdate() {
+  if (!phone || !phone.installUpdate) return;
+  const { update, updateNote } = phoneState();
+  $("appUpdate").hidden = !update;
+  if (!update) return;
+  setText("appUpdateText", `새 앱 ${update} 버전이 나왔습니다. 저장된 정보는 그대로 유지됩니다.`);
+  setText("appUpdateNote", updateNote);
+}
+function setupPhone() {
+  if (!phone) return;
+  $("appUpdateGo").onclick = () => phone.installUpdate();
+  $("alertBox").hidden = $("widgetBox").hidden = false;
+  $("alertBox").ontoggle = $("alertPrice").oninput = draw;
+  const put = price => { if (price > 0) $("alertPrice").value = priceText(price).slice(0, -1); draw(); };
+  $("alertEven").onclick = () => put(state.holding.buy);
+  [["alertUp", 1.05], ["alertUp10", 1.1], ["alertDown", .95]].forEach(([id, k]) => $(id).onclick = () => put(Math.round(state.price * k)));
+  $("alertForm").onsubmit = e => {
+    e.preventDefault();
+    const price = read("alertPrice"), list = phoneState(true);
+    const wrong = !(price > 0 && Number.isFinite(price)) ? "가격을 0보다 큰 숫자로 넣어 주세요."
+      : !state.price ? "현재가를 받은 뒤에 넣을 수 있습니다."
+      : price === state.price ? "지금 가격과 같습니다. 다른 가격을 넣어 주세요."
+      : list.alerts.some(a => !a.done && a.price === price) ? "이미 있는 알림입니다."
+      : list.alerts.length >= list.max ? `알림은 ${list.max}개까지 넣을 수 있습니다. 쓰지 않는 알림을 지워 주세요.` : "";
+    if (wrong) { $("alertNote").textContent = wrong; return; }
+    const up = price > state.price, saved = phone.addAlert(price, up);
+    $("alertNote").textContent = saved ? `${priceText(price)}까지 ${up ? "오르면" : "내려오면"} 알려드립니다.` : "알림을 저장하지 못했습니다.";
+    if (saved) { $("alertPrice").value = ""; if (!list.notify) phone.askNotify(); }
+    phoneState(true);
+    draw();
+  };
+  $("alerts").onclick = e => { if (e.target.dataset.id) { phone.removeAlert(+e.target.dataset.id); phoneState(true); $("alertNote").textContent = ""; draw(); } };
+  $("alertAllow").onclick = () => phone.askNotify();
+  $("widgetAdd").onclick = () => $("widgetNote").textContent = phone.addWidget() ? "폰에 뜨는 창에서 추가를 누르세요." : "홈 화면 빈 곳을 길게 누르고 위젯 목록에서 '내 XRP'를 골라 주세요.";
+}
+
 // Simulation data only; never writes to the real holding. price null = that day's close. start null = follows the real holding until the first entry freezes it
 const sim = { start: null, fee: false, buys: [] };
 let simUndo = null, editing = 0, weekly = false, priceTyped = false;
@@ -1241,6 +1335,7 @@ function saveHolding(holding) {
   $("buy").value = holding.buy;
   let saved = true;
   try { localStorage.setItem(HOLDING_KEY, JSON.stringify(holding)); } catch { saved = false; }
+  if (phone) phone.setHolding(holding.qty);
   setGoal(state.goal);
   return saved;
 }
@@ -1268,15 +1363,15 @@ $("goalTop").onclick = () => { if (state.head && state.days) setGoal(Math.max(..
 $("goal10").onclick = () => setGoal(state.price * 1.1);
 $("goal50").onclick = () => setGoal(state.price * 1.5);
 try { setGoal(JSON.parse(localStorage.getItem(GOAL_KEY))); } catch {}
-// firstHolding is injected by the Android shell. This file is published: keep real holdings out of it
+// This file is published: keep real holdings out of it
 let known = null;
 try { known = JSON.parse(localStorage.getItem(HOLDING_KEY)); } catch {}
-if (!valid(known)) known = window.firstHolding;
 if (valid(known)) saveHolding({ qty: known.qty, buy: known.buy });
 
 Object.keys(BARS).forEach(id => $("unit" + id).onclick = () => pickUnit(id));
 ["All", "View"].forEach(id => $("range" + id).onclick = () => { state.range = id; draw(); });
 setupChart();
+setupPhone();
 $("daysBox").ontoggle = draw;
 $("daysMore").onclick = () => { state.daysShown += 30; draw(); };
 setupSim();
