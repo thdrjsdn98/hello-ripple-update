@@ -1,11 +1,11 @@
-MEUCICcFUy1zcMwasZLT9kzhwf1SvPQiguNfEccVwR/61MCqAiEAsP48XCzfUo7grXKGt1EbU55jfz5ls2oTAcKcrpRHg6o=
-7 5
+MEUCIDReKAZcGSqbn0ZLHcBpUhDewzWHQEa3MiS5+U+IP7kEAiEAhN2/VDTG+ROGQAqqV0tU/DffYsEs7wiSyUYwc3WBtQQ=
+8 5
 <!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="web-version" content="7">
+<meta name="web-version" content="8">
 <meta name="needs-app" content="5">
 <meta name="theme-color" content="#14344f">
 <title>내 XRP 실시간 금액</title>
@@ -28,7 +28,7 @@ p, dl, dd { margin: 0; }
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid var(--surface); outline-offset: 3px; border-radius: 6px; }
 
-header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+header { display: flex; justify-content: space-between; align-items: center; }
 #status::before { content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 7px; vertical-align: 1px; background: var(--ink-2); }
 #status.live::before { background: var(--sea); box-shadow: 0 0 0 3px #46b3c438; }
 
@@ -50,7 +50,7 @@ header { display: flex; justify-content: space-between; align-items: center; gap
   --rise: #e0404a; --fall: #1f7ae8; --ma5: #e33fc6; --ma10: #5b7cff; --ma20: #f2a324; --ma60: #ff6a2b; --ma120: #b9bfc6; }
 #chart:focus { outline: none; } #chart:focus-visible { outline: 2px solid var(--surface); outline-offset: -2px; }
 #chart svg { display: block; width: 100%; pointer-events: none; }
-#chart text { fill: var(--ink-2); font-size: 11px; } #chart .now { fill: #fff; font-weight: 600; }
+#chart text { fill: var(--ink-2); font-size: 11px; } #chart .now { fill: #fff; font-weight: 600; } #chart .level { font-weight: 600; paint-order: stroke; stroke: #0a1a2a; stroke-width: 4px; stroke-linejoin: round; }
 #tip { position: absolute; top: 28px; line-height: 1.55; pointer-events: none; background: #1b3a55f2; border-radius: 10px; padding: 7px 12px; font-size: .75rem; white-space: nowrap; color: var(--ink-2); }
 #tip b { color: var(--ink); font-weight: 600; } #tip b.up { color: var(--up); } #tip b.down { color: var(--down); }
 .tools { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; grid-gap: 8px; margin-top: 12px; } .tools .plain { margin: 0; font-size: .8125rem; padding: 0 2px; } .tools .plain:disabled { opacity: .4; cursor: default; }
@@ -96,6 +96,11 @@ input { display: block; width: 100%; font: inherit; font-size: 1rem; color: var(
 form button { grid-column: 1 / -1; font: inherit; font-weight: 600; color: var(--deep); background: var(--surface); border: 0; border-radius: 10px; min-height: 46px; cursor: pointer; }
 form p { grid-column: 1 / -1; } form p:empty { display: none; }
 #first { margin-top: 24px; } #first form { padding: 14px 0 0; }
+header #status { margin-left: auto; }
+#hide { font: inherit; color: var(--ink-2); background: var(--line); border: 0; border-radius: 10px; width: 40px; height: 36px; padding: 0; margin: -6px 0 -6px 12px; cursor: pointer; } #hide svg { display: block; margin: auto; }
+#hide .slash { display: none; } #hide[aria-pressed="true"] .slash { display: inline; }
+.hiding .mine { -webkit-text-security: disc; }
+textarea { display: block; width: 100%; font: inherit; font-size: .75rem; line-height: 1.4; color: var(--ink); background: var(--page); border: 1px solid #6d86a0; border-radius: 10px; padding: 10px 12px; margin-top: 4px; height: 84px; resize: none; word-break: break-all; }
 #appUpdate { margin-top: 16px; } #appUpdate .plain { margin: 10px 0 0; background: var(--surface); color: var(--deep); font-weight: 600; } #appUpdateNote:not(:empty) { margin-top: 10px; }
 .tabs { display: flex; border-bottom: 1px solid var(--line); margin-top: 14px; }
 .tabs button { flex: 1; font: inherit; font-size: 1rem; color: var(--ink-2); background: none; border: 0; border-bottom: 3px solid transparent; min-height: 48px; padding: 0; cursor: pointer; }
@@ -135,16 +140,22 @@ footer { margin-top: 20px; }
   <header>
     <h1>내 엑스알피(리플)</h1>
     <p id="status" class="muted" role="status">연결 중</p>
+    <button id="hide" aria-pressed="false" aria-label="내 금액 가리기"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 20 20 4"/></svg></button>
   </header>
 
   <section id="first" class="card" hidden>
     <h2>보유 정보를 넣어 주세요</h2>
     <p class="muted" style="margin-top: 6px">이 기기에만 저장되고 다른 곳으로 보내지 않습니다.</p>
     <form id="firstForm" novalidate>
-      <label>보유수량 (XRP)<input id="firstQty" inputmode="decimal" autocomplete="off"></label>
+      <label>보유수량 (XRP)<input id="firstQty" class="mine" inputmode="decimal" autocomplete="off"></label>
       <label>매수평균가 (원)<input id="firstBuy" inputmode="decimal" autocomplete="off"></label>
       <button>시작하기</button>
       <p id="firstNote" class="muted" role="status"></p>
+    </form>
+    <form id="firstBackupForm" novalidate style="border-top: 1px solid var(--line); margin-top: 16px">
+      <label style="grid-column: 1 / -1">백업해 둔 글자가 있으면 붙여 넣으세요<textarea id="firstBackup" autocomplete="off" spellcheck="false"></textarea></label>
+      <button class="plain" style="margin: 0; color: var(--ink); background: var(--line)">백업으로 시작하기</button>
+      <p id="firstBackupNote" class="muted" role="status"></p>
     </form>
   </section>
 
@@ -241,7 +252,7 @@ footer { margin-top: 20px; }
       <summary>목표 금액 계산</summary>
       <div class="pair">
         <label>XRP가 이 가격이면 (원)<input id="goalPrice" inputmode="decimal" autocomplete="off"></label>
-        <label>내 금액은 (원)<input id="goalValue" inputmode="decimal" autocomplete="off"></label>
+        <label>내 금액은 (원)<input id="goalValue" class="mine" inputmode="decimal" autocomplete="off"></label>
       </div>
       <div class="chips">
         <button id="goalEven" class="plain">본전</button>
@@ -273,13 +284,37 @@ footer { margin-top: 20px; }
         <div><dt>본전까지</dt><dd id="breakEven"></dd></div>
       </dl>
     </details>
+    <details id="realBox">
+      <summary>매수 기록</summary>
+      <p class="muted" style="padding-bottom: 8px">앞으로 실제로 더 사면 여기에 넣으세요. 보유수량과 평균단가를 자동으로 다시 계산합니다. 지금 보유수량에 이미 들어 있는 매수는 넣지 않습니다.</p>
+      <form id="realForm" novalidate>
+        <label style="grid-column: 1 / -1">날짜<input id="realDate" type="date"></label>
+        <label>산 금액 (원)<input id="realWon" inputmode="numeric" autocomplete="off" placeholder="100,000"></label>
+        <label>산 가격 (원)<input id="realAt" inputmode="decimal" autocomplete="off"></label>
+        <p id="realHint" class="muted"></p>
+        <button>매수 기록 추가</button>
+        <p id="realNote" class="muted" role="status"></p>
+      </form>
+      <ul id="reals" class="buys" style="padding-bottom: 12px"></ul>
+    </details>
     <details>
       <summary>보유 정보 바꾸기</summary>
       <form id="form" novalidate>
-        <label>보유수량 (XRP)<input id="qty" inputmode="decimal" autocomplete="off"></label>
+        <label>보유수량 (XRP)<input id="qty" class="mine" inputmode="decimal" autocomplete="off"></label>
         <label>매수평균가 (원)<input id="buy" inputmode="decimal" autocomplete="off"></label>
         <button>저장</button>
         <p id="formNote" class="muted" role="status"></p>
+      </form>
+    </details>
+    <details>
+      <summary>백업과 되살리기</summary>
+      <p class="muted" style="padding-bottom: 12px">보유 정보, 매수 기록, 모의투자, 목표, 가격 알림을 글자로 바꿔 둡니다. 나에게 보내는 메시지나 메모에 붙여 두면 폰을 바꿔도 되살릴 수 있습니다. 내 보유 정보가 들어 있으니 다른 사람에게는 보내지 마세요.</p>
+      <button id="backupCopy" class="plain">백업 글자 복사</button>
+      <form id="backupForm" novalidate>
+        <label style="grid-column: 1 / -1">백업 글자<textarea id="backupText" autocomplete="off" spellcheck="false"></textarea></label>
+        <button>이 글자로 되살리기</button>
+        <button id="backupUndo" type="button" class="plain" style="margin: 0" hidden>되살리기 전으로 되돌리기</button>
+        <p id="backupNote" class="muted" role="status"></p>
       </form>
     </details>
   </div>
@@ -347,7 +382,7 @@ footer { margin-top: 20px; }
       <details>
         <summary>10월 1일 보유분</summary>
         <form id="startForm" novalidate>
-          <label>수량 (XRP)<input id="startQty" inputmode="decimal" autocomplete="off"></label>
+          <label>수량 (XRP)<input id="startQty" class="mine" inputmode="decimal" autocomplete="off"></label>
           <label>평균단가 (원)<input id="startBuy" inputmode="decimal" autocomplete="off"></label>
           <button>저장</button>
           <button id="startSame" type="button" class="plain" style="margin: 0">지금 보유와 같게</button>
@@ -378,7 +413,7 @@ addEventListener("error", () => window.appFailed = true);
 const START = Date.parse("2026-06-01T00:00:00+09:00");
 // Independent of START; changing it changes which saved simulation entries are accepted
 const SIM_START = Date.parse("2026-10-01T00:00:00+09:00");
-const HOLDING_KEY = "xrp-holding", GOAL_KEY = "xrp-goal", SIM_KEY = "xrp-sim";
+const HOLDING_KEY = "xrp-holding", GOAL_KEY = "xrp-goal", SIM_KEY = "xrp-sim", REAL_KEY = "xrp-buys", HIDE_KEY = "xrp-hide";
 // Upbit KRW market fee, 0.05 %. Update here if Upbit changes it
 const FEE = .0005;
 
@@ -407,9 +442,11 @@ const barStart = (t, { ms, shift = 0 }) => Math.floor((t - shift) / ms) * ms + s
 const AVERAGES = [5, 10, 20, 60, 120], LONGEST = 120;
 
 const $ = id => document.getElementById(id);
-const won = n => Math.round(n).toLocaleString("ko-KR") + "원";
+// state.hide masks at formatting time, so every place that uses won(), qtyText() or scale() is covered
+const DOTS = "•••";
+const won = n => (state.hide ? DOTS : Math.round(n).toLocaleString("ko-KR")) + "원";
 const priceText = n => n.toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "원";
-const signed = n => (Math.round(n) > 0 ? "+" : "") + won(n);
+const signed = n => (state.hide ? "" : Math.round(n) > 0 ? "+" : "") + won(n);
 const change = (n, rate) => Math.round(n) === 0 ? "변화 없음" : signed(n) + " (" + pct(rate) + ")";
 const big = n => n >= 1e8 ? (n / 1e8).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "억" : (n / 1e4).toLocaleString("ko-KR", { maximumFractionDigits: 1 }) + "만";
 const pct = n => (n > 0 ? "+" : "") + n.toFixed(2) + "%";
@@ -430,7 +467,7 @@ const whenText = (t, ms) => {
 };
 
 // right: 0 = last candle at the right edge, >0 = scrolled into the past, <0 = blank space. stale = possible gap, history is reloaded
-const state = { holding: { qty: 0, buy: 0 }, price: null, head: null, days: null, series: {}, today: null, unit: "H1", span: 0, right: 0, range: "All", daysShown: 14, goal: null, tab: "Real", buysShown: 14, simHover: null, live: false, connected: false, stale: false, error: "", hover: null, shown: null };
+const state = { holding: { qty: 0, buy: 0 }, price: null, head: null, days: null, series: {}, today: null, unit: "H1", span: 0, right: 0, range: "All", daysShown: 14, goal: null, tab: "Real", buysShown: 14, simHover: null, hide: false, live: false, connected: false, stale: false, error: "", hover: null, shown: null };
 
 // Average = time-weighted, mid of open and close per candle. It can shift slightly when the candle length changes.
 function summarize(candles, now) {
@@ -631,6 +668,7 @@ function render() {
   const { holding, price } = state, now = Date.now();
   $("first").hidden = valid(holding);
   $("main").hidden = !valid(holding);
+  document.body.className = state.hide ? "hiding" : "";
   $("status").className = "muted" + (state.live ? " live" : "");
   const status = state.live ? "실시간" : state.connected ? "다시 연결 중" : "연결 중";
   if ($("status").textContent !== status) $("status").textContent = status;
@@ -644,7 +682,7 @@ function render() {
 
   drawAppUpdate();
   if (state.tab === "Sim") { drawSim(now); return; }
-  $("holding").textContent = holding.qty.toLocaleString("ko-KR", { maximumFractionDigits: 8 }) + " XRP" + (price ? " × " + priceText(price) : "");
+  $("holding").textContent = (state.hide ? DOTS : holding.qty.toLocaleString("ko-KR", { maximumFractionDigits: 8 })) + " XRP" + (price ? " × " + priceText(price) : "");
   if (price === null) return;
   const value = holding.qty * price, cost = holding.qty * holding.buy;
   const amount = won(value);
@@ -669,6 +707,7 @@ function render() {
   $("breakEven").textContent = price >= holding.buy ? "본전을 넘었습니다" : pct((holding.buy / price - 1) * 100) + " 오르면 됩니다";
   drawToday();
   drawAlerts();
+  drawReals();
   drawDays();
   drawGoal();
 
@@ -756,7 +795,7 @@ function scale(lo, hi) {
   const pad = Math.max((hi - lo) * .12, hi * .004 - (hi - lo)) / 2;
   lo -= pad; hi += pad;
   const raw = (hi - lo) / 4, base = 10 ** Math.floor(Math.log10(raw)), step = [1, 2, 5, 10].find(m => m * base >= raw) * base;
-  const axis = v => hi >= 100000 ? (v / 10000).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "만" : v.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
+  const axis = v => state.hide ? DOTS : hi >= 100000 ? (v / 10000).toLocaleString("ko-KR", { maximumFractionDigits: 2 }) + "만" : v.toLocaleString("ko-KR", { maximumFractionDigits: 2 });
   const ticks = [];
   for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) ticks.push(v);
   return { lo, hi, ticks, axis };
@@ -908,6 +947,14 @@ function drawChart(series, now) {
   legend("단순 MA", AVERAGES, 17);
   legend("거래량 단순 MA", AVERAGES.slice(0, 3), VT - 8);
   const tag = (at, label, fill) => `<rect x="${P}" y="${f(at - 10)}" width="${R}" height="20" fill="${fill}"/><text class="now" x="${P + 7}" y="${f(at + 4)}">${label}</text>`;
+  // Lines outside the visible price range are not drawn; only the average price leaves an arrow label at the edge
+  const level = (p, name, color, left) => {
+    const at = y(p), inside = p >= lo && p <= hi, textY = !inside ? (p > hi ? T + 14 : T + M - 6) : at < T + 20 ? at + 14 : at - 5;
+    if (inside) svg += `<path d="M0 ${f(at)}H${P}" stroke="${color}" stroke-width="1.4" stroke-dasharray="${left ? "8 4" : "2 4"}"/>`;
+    if (inside || left) svg += `<text class="level" x="${left ? 8 : P - 6}" y="${f(textY)}" text-anchor="${left ? "start" : "end"}" style="fill: ${color}">${inside ? "" : p > hi ? "↑ " : "↓ "}${name} ${axis(p)}</text>`;
+  };
+  if (phone) phoneState().alerts.forEach(a => { if (!a.done) level(a.price, "알림", "#ffd479", false); });
+  level(state.holding.buy, "내 평균단가", "var(--surface)", true);
   if (tagged) svg += tag(priceY, axis(price), "#1565c8");
   svg += tag(H - 10, short(last.volume), last.close < last.open ? "#1a66c4" : "#c5333d");
 
@@ -1061,6 +1108,118 @@ function setupPhone() {
   $("widgetAdd").onclick = () => $("widgetNote").textContent = phone.addWidget() ? "폰에 뜨는 창에서 추가를 누르세요." : "홈 화면 빈 곳을 길게 누르고 위젯 목록에서 '내 XRP'를 골라 주세요.";
 }
 
+// ---- Purchases ----
+// Changes the real holding (xrp-holding). Entries: id, day, won, price, qty. Independent of the simulation (xrp-sim)
+let reals = [], realsHtml = "";
+const goodReal = b => b && /^\d{4}-\d\d-\d\d$/.test(b.day) && [b.won, b.price, b.qty].every(n => Number.isFinite(n) && n > 0);
+const calendarDay = () => keyOf(Date.now() + 9 * HOUR);
+const saveReals = () => { try { localStorage.setItem(REAL_KEY, JSON.stringify(reals)); } catch {} };
+const holdingText = () => `보유수량 ${qtyText(state.holding.qty)} XRP, 평균단가 ${priceText(state.holding.buy)}`;
+function plusReal(amount, price) {
+  const { qty, buy } = state.holding, more = Math.floor(amount / price * 1e8 + 1e-6) / 1e8;
+  return { more, holding: { qty: +(qty + more).toFixed(8), buy: (qty * buy + amount) / (qty + more) } };
+}
+function drawReals() {
+  if (!$("realBox").open) return;
+  const last = calendarDay();
+  if ($("realDate").max !== last) $("realDate").max = last;
+  if (!$("realDate").value && !$("realDate").dataset.set) { $("realDate").value = last; $("realDate").dataset.set = 1; }
+  const amount = read("realWon"), price = read("realAt");
+  if (amount > 0 && price > 0 && Number.isFinite(amount / price)) {
+    const { more, holding } = plusReal(amount, price);
+    setText("realHint", `${qtyText(more)} XRP를 더해 평균단가가 ${priceText(state.holding.buy)}에서 ${priceText(holding.buy)}이 됩니다.`);
+  } else setText("realHint", "업비트의 체결 내역에 나온 금액과 가격을 넣으세요.");
+  const html = reals.slice().sort((a, b) => a.day < b.day ? 1 : a.day > b.day ? -1 : b.id - a.id).map(b => `<li><div><time>${dayName(b.day)}</time> <b>${won(b.won)}</b><span class="muted">${priceText(b.price)}, ${qtyText(b.qty)} XRP</span></div><button data-id="${b.id}" aria-label="${dayName(b.day)} 매수 기록 삭제">삭제</button></li>`).join("");
+  if (html !== realsHtml) $("reals").innerHTML = realsHtml = html;
+}
+function setupReals() {
+  try { const saved = JSON.parse(localStorage.getItem(REAL_KEY)); if (Array.isArray(saved)) reals = saved.filter(goodReal); } catch {}
+  $("realBox").ontoggle = $("realWon").oninput = $("realAt").oninput = draw;
+  $("realForm").onsubmit = e => {
+    e.preventDefault();
+    const day = $("realDate").value, amount = read("realWon"), price = read("realAt");
+    const wrong = !/^\d{4}-\d\d-\d\d$/.test(day) || day > calendarDay() ? "오늘까지의 날짜를 넣어 주세요."
+      : !(amount > 0 && Number.isFinite(amount)) ? "산 금액을 0보다 큰 숫자로 넣어 주세요."
+      : !(price > 0 && Number.isFinite(price)) ? "산 가격을 0보다 큰 숫자로 넣어 주세요."
+      : plusReal(amount, price).more <= 0 ? "산 금액이 너무 작습니다." : "";
+    if (wrong) { $("realNote").textContent = wrong; return; }
+    // Without this, a real purchase would also raise the simulation's starting holding
+    if (!sim.start) { sim.start = { ...state.holding }; saveSim(); }
+    const { more, holding } = plusReal(amount, price);
+    reals.push({ id: reals.reduce((a, b) => Math.max(a, b.id), 0) + 1, day, won: amount, price, qty: more });
+    saveReals();
+    saveHolding(holding);
+    $("realWon").value = $("realAt").value = "";
+    $("realNote").textContent = `추가했습니다. ${holdingText()}이 됐습니다.`;
+  };
+  $("reals").onclick = e => {
+    const b = reals.find(b => b.id === +e.target.dataset.id);
+    if (!b) return;
+    const { qty, buy } = state.holding, left = +(qty - b.qty).toFixed(8), cost = qty * buy - b.won;
+    if (!(left > 0 && cost > 0)) { $("realNote").textContent = "지금 보유 정보보다 큰 기록이라 뺄 수 없습니다. '보유 정보 바꾸기'에서 직접 고쳐 주세요."; return; }
+    reals = reals.filter(a => a !== b);
+    saveReals();
+    saveHolding({ qty: left, buy: cost / left });
+    $("realNote").textContent = `지웠습니다. ${holdingText()}이 됐습니다.`;
+  };
+}
+
+// ---- Backup ----
+// "XRP1." + base64(JSON). Not encrypted: contains the real holding
+const makeBackup = () => "XRP1." + btoa(JSON.stringify({ holding: state.holding, reals, goal: state.goal, sim,
+  alerts: phone ? phoneState(true).alerts.filter(a => !a.done).map(a => ({ price: a.price, up: a.up })) : [] }));
+// Damaged or cut-off text returns false and leaves everything as it was
+function useBackup(text) {
+  let saved;
+  try { saved = JSON.parse(atob(text.replace(/\s/g, "").replace(/^XRP1\./, ""))); } catch { return false; }
+  if (!saved || !valid(saved.holding)) return false;
+  reals = Array.isArray(saved.reals) ? saved.reals.filter(goodReal) : [];
+  saveReals();
+  applySim(saved.sim);
+  saveSim();
+  state.goal = null;
+  setGoal(saved.goal);
+  saveHolding({ qty: saved.holding.qty, buy: saved.holding.buy });
+  if (phone && Array.isArray(saved.alerts)) {
+    const now = phoneState(true).alerts.filter(a => !a.done);
+    saved.alerts.forEach(a => { if (a && a.price > 0 && !now.some(b => b.price === a.price)) phone.addAlert(a.price, a.up === true); });
+    phoneState(true);
+  }
+  draw();
+  return true;
+}
+function setupBackup() {
+  let before = "";
+  $("backupCopy").onclick = () => {
+    const box = $("backupText");
+    box.value = makeBackup();
+    box.focus();
+    box.select();
+    // file: is not a secure context, navigator.clipboard is undefined there
+    let copied = false;
+    try { copied = document.execCommand("copy"); } catch {}
+    $("backupNote").textContent = copied ? "복사했습니다. 메모나 나에게 보내는 메시지에 붙여 넣어 두세요." : "아래 글자를 길게 눌러 모두 복사해 주세요.";
+  };
+  const bad = "백업 글자가 아니거나 일부가 빠졌습니다. 처음부터 끝까지 복사했는지 확인해 주세요.";
+  $("backupForm").onsubmit = e => {
+    e.preventDefault();
+    const now = makeBackup();
+    if (!useBackup($("backupText").value)) { $("backupNote").textContent = bad; return; }
+    before = now;
+    $("backupUndo").hidden = false;
+    $("backupNote").textContent = `되살렸습니다. ${holdingText()}입니다.`;
+  };
+  $("backupUndo").onclick = () => {
+    useBackup(before);
+    $("backupUndo").hidden = true;
+    $("backupNote").textContent = `되돌렸습니다. ${holdingText()}입니다.`;
+  };
+  $("firstBackupForm").onsubmit = e => {
+    e.preventDefault();
+    $("firstBackupNote").textContent = useBackup($("firstBackup").value) ? "" : bad;
+  };
+}
+
 // Simulation data only; never writes to the real holding. price null = that day's close. start null = follows the real holding until the first entry freezes it
 const sim = { start: null, fee: false, buys: [] };
 let simUndo = null, editing = 0, weekly = false, priceTyped = false;
@@ -1077,7 +1236,7 @@ const closeOf = key => {
   return c ? c.close : null;
 };
 const validDay = key => /^\d{4}-\d\d-\d\d$/.test(key) && key >= FIRST_DAY && key <= lastDay();
-const qtyText = n => n.toLocaleString("ko-KR", { maximumFractionDigits: 4 });
+const qtyText = n => state.hide ? DOTS : n.toLocaleString("ko-KR", { maximumFractionDigits: 4 });
 
 // Fee is taken out of the entered amount; the total invested stays as typed. Null = no price for that day yet
 function coins(buy) {
@@ -1240,17 +1399,19 @@ function stopEditing() {
   $("buyCancel").hidden = true;
 }
 
-function setupSim() {
-  try {
-    const saved = JSON.parse(localStorage.getItem(SIM_KEY));
-    if (saved) {
-      if (valid(saved.start)) sim.start = { qty: saved.start.qty, buy: saved.start.buy };
-      sim.fee = saved.fee === true;
-      // Corrupt entries are skipped one by one
-      if (Array.isArray(saved.buys)) sim.buys = saved.buys.filter(b => b && b.won > 0 && Number.isFinite(b.won) && /^\d{4}-\d\d-\d\d$/.test(b.day) && b.day >= FIRST_DAY && (b.price === null || b.price > 0)).map((b, i) => ({ id: i + 1, day: b.day, won: b.won, price: b.price }));
-    }
-  } catch {}
+// Used at start and when restoring a backup. Corrupt entries are skipped one by one
+function applySim(saved) {
+  const { start, fee, buys } = saved || {};
+  sim.start = valid(start) ? { qty: start.qty, buy: start.buy } : null;
+  sim.fee = fee === true;
+  sim.buys = (Array.isArray(buys) ? buys : []).filter(b => b && b.won > 0 && Number.isFinite(b.won) && /^\d{4}-\d\d-\d\d$/.test(b.day) && b.day >= FIRST_DAY && (b.price === null || b.price > 0)).map((b, i) => ({ id: i + 1, day: b.day, won: b.won, price: b.price }));
+  simUndo = null;
+  stopEditing();
   $("simFee").checked = sim.fee;
+}
+
+function setupSim() {
+  try { applySim(JSON.parse(localStorage.getItem(SIM_KEY))); } catch {}
   fillStart();
   ["Real", "Sim"].forEach(id => $("tab" + id).onclick = () => {
     state.tab = id;
@@ -1331,8 +1492,8 @@ const valid = h => h && Number.isFinite(h.qty) && h.qty > 0 && Number.isFinite(h
 // false = localStorage blocked; the holding then lasts only until the page closes
 function saveHolding(holding) {
   state.holding = holding;
-  $("qty").value = holding.qty;
-  $("buy").value = holding.buy;
+  $("qty").value = +holding.qty.toFixed(8);
+  $("buy").value = +holding.buy.toFixed(4);
   let saved = true;
   try { localStorage.setItem(HOLDING_KEY, JSON.stringify(holding)); } catch { saved = false; }
   if (phone) phone.setHolding(holding.qty);
@@ -1368,10 +1529,23 @@ let known = null;
 try { known = JSON.parse(localStorage.getItem(HOLDING_KEY)); } catch {}
 if (valid(known)) saveHolding({ qty: known.qty, buy: known.buy });
 
+const setHide = on => {
+  state.hide = on;
+  $("hide").setAttribute("aria-pressed", on);
+  $("hide").setAttribute("aria-label", on ? "내 금액 보이기" : "내 금액 가리기");
+  draw();
+};
+try { setHide(localStorage.getItem(HIDE_KEY) === "1"); } catch {}
+$("hide").onclick = () => {
+  setHide(!state.hide);
+  try { localStorage.setItem(HIDE_KEY, state.hide ? "1" : "0"); } catch {}
+};
 Object.keys(BARS).forEach(id => $("unit" + id).onclick = () => pickUnit(id));
 ["All", "View"].forEach(id => $("range" + id).onclick = () => { state.range = id; draw(); });
 setupChart();
 setupPhone();
+setupReals();
+setupBackup();
 $("daysBox").ontoggle = draw;
 $("daysMore").onclick = () => { state.daysShown += 30; draw(); };
 setupSim();
