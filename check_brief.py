@@ -30,7 +30,12 @@ text(brief["sum"], 200, "sum")
 coming = 0
 check(len(brief["dates"]) <= 30, "at most 30 dates")
 for row in brief["dates"]:
-    check(len(row) == 4, f"date row needs 4 values: {row}")
+    # side: up = good outcome likelier, down = bad outcome likelier, even = neither. Pages before 27 ignore it
+    check(len(row) in (4, 5), f"date row needs 4 or 5 values: {row}")
+    if len(row) == 5:
+        check(isinstance(row[4], list) and len(row[4]) == 3 and row[4][0] in ("up", "down", "even"), f"fifth value must be [up, down or even, words, reason]: {row}")
+        text(row[4][1], 16, f"forecast of {row[0]}")
+        text(row[4][2], 60, f"reason of the forecast of {row[0]}")
     day = dt.date.fromisoformat(row[0])
     coming += day >= now.date()
     check(re.fullmatch(r"([01]\d:[0-5]\d|2[0-3]:[0-5]\d)?", row[1]), f"time must be HH:MM or empty: {row}")
